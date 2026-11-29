@@ -43,8 +43,8 @@ The console (`ohmen-dash`) only reads the output topics and writes sandbox comma
 One Docker image serves every app. `OHMEN_ROLE` picks which one runs.
 
 1. In the Kafka portal, create the topics `voltstream.telemetry`, `.truth`, `.control`, `.health`, `.alerts`, `.metrics` and `.baseline`. The apps also try to create them on start.
-2. Go to **Applications → Create Application**, choose this repo and `main`, and name it `ohmen-pulse`. Publish it as an **Input Connector**. Then build and publish.
-3. Do the same for `ohmen-core`, published as a **Transform**.
+2. Go to **Applications → Create Application** (Python), name it `ohmen-core`, and put this repo's `Dockerfile`, `requirements.txt` and `ohmen/` in its workspace (or connect this repo). Publish it as a **Transform**. Condense's build sandbox can't reach PyPI, so the Dockerfile falls back to Debian's `python3-confluent-kafka` package.
+3. Do the same for `ohmen-pulse`, published as an **Input Connector**.
 4. **Connectors → Custom → ohmen-pulse**, with ENVs `OHMEN_ROLE=pulse`, `OHMEN_PREFIX=voltstream`, `OHMEN_SIM_SPEED=5` and the Kafka ENVs below. Deploy.
 5. **Pipeline → Add Transform → Custom → ohmen-core**, with ENVs `OHMEN_ROLE=core`, `OHMEN_PREFIX=voltstream` and the Kafka ENVs. Deploy.
 6. **Pipeline → Add Transform → Prebuilt → Alert Utility**, with input `voltstream.telemetry`, condition `pack_t >= 55` and output `voltstream.baseline`.
