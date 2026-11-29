@@ -6,7 +6,9 @@
 
 **Payoff:** about ₹3.5 of compute per 1,000 vehicles per day, which is ≈ ₹0.11 per scooter per month, with 0 AI model calls. That is a tiny fraction of the cost of one stranded delivery or one pack replacement.
 
-**Watch the demo (2:14):** [docs/Ohmen_demo.mp4](docs/Ohmen_demo.mp4). The unlisted YouTube link is in the submission form.
+[![Watch the Ohmen demo on YouTube](https://img.youtube.com/vi/BvL5PNqr2nY/hqdefault.jpg)](https://youtu.be/BvL5PNqr2nY)
+
+**Watch the demo (2:14):** [youtu.be/BvL5PNqr2nY](https://youtu.be/BvL5PNqr2nY). A copy of an earlier cut is in the repo at [docs/Ohmen_demo.mp4](docs/Ohmen_demo.mp4).
 
 | More to watch and read | Link |
 |---|---|
