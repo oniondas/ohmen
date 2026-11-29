@@ -91,8 +91,11 @@ for i,s in enumerate(starts):
     if i>1: suck(s); thock(s,0.6); x=tvec(.5); add(fx,np.sin(2*np.pi*(40+90*np.exp(-x*25))*x)*np.exp(-x*7),s,0.55); click(s+0.36,0.2)
     if i in (1,3,7,11): impact(s,0.7)
 riser(hook_alarm,3.0); riser(ralarm,4.0); riser(starts[3],1.5)
-for k in range(9):
-    thock(k*0.5,0.7,420+60*(k%3)); suck(k*0.5,0.14,0.15)
+for at in (0,1.5,3.0,4.0,5.0):
+    thock(at,0.8,460); suck(at,0.18,0.2); impact(at,0.35)
+for k in range(12): click(k*0.5+0.25,0.12)
+for k in range(10): blip(1.9+k*0.1,[523.25,587.33,659.25,783.99,880.0][k%5]*(1+k//5),0.13)
+zap(4.05,0.45,0.22)
 scale=[523.25,587.33,659.25,783.99,880.0]
 for k,at in enumerate(tl['catch']): blip(at,scale[k%5]*(1+k//5*0.5) if k<15 else scale[k%5]*2.5,0.16)
 zap(tl['zap']); ding(tl['ding'])

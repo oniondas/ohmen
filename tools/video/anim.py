@@ -132,18 +132,26 @@ def s_next(ctx,p,t,d):
         ctx.save(); ctx.new_path(); ctx.rectangle(0,y-80,W,100); ctx.clip()
         text(ctx,n,120,y+70*(1-r),60,B.RED,1,black=True,mono=True); text(ctx,l,230,y+70*(1-r),60,B.INK,1,black=True); ctx.restore()
 
-COLD=[('18 min','earlier than the 55°C alarm',0),('20/20','hidden faults caught',1),('0','false alarms',2),('11.4M','real NASA lab readings',0),('r = 0.95','against the lab measurement',1),('₹0.11','per scooter, per month',2)]
+SHOTS_C=[(0.0,1.5),(1.5,3.0),(3.0,4.0),(4.0,5.0),(5.0,6.0)]
+CAPC=['18 minutes earlier.','20 of 20 caught. 0 false alarms.','Checked on 11.4M real NASA readings.','It watches the cause, not the heat.','']
 def s_cold(ctx,p,t,d):
-    i=int(t/0.5)
-    if i<len(COLD):
-        big,small,k=COLD[i]; u=eo((t-i*0.5)/0.16)
-        bg,fg,sub=[(INKC,WHITE,(0.7,0.72,0.75)),(WHITE,INKC,(0.4,0.42,0.46)),(VERM,(1,1,1),(1,0.9,0.86))][k]
-    else:
-        big,small=('Ohmen','catches a failing battery before it gets hot'); u=eo((t-len(COLD)*0.5)/0.2); bg,fg,sub=INKC,WHITE,VERM
-    ctx.set_source_rgb(*bg); ctx.paint()
-    z=1.22-0.22*u
+    i=max(k for k,(a_,b_) in enumerate(SHOTS_C) if t>=a_-1e-9); a_,b_=SHOTS_C[i]; u=(t-a_)/(b_-a_)
+    setpal([PL,PD,PL,PD,PD][i])
+    ctx.set_source_rgb(*B.BG); ctx.paint()
+    z=1.10-0.10*eo((t-a_)/0.15)+0.05*u
     ctx.save(); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-W/2,-H/2)
-    text(ctx,big,W/2,500,270,fg,1,black=True,align='c'); text(ctx,small,W/2,600,38,sub,u,bold=True,align='c'); ctx.restore()
+    if i==0: s_race(ctx,0.08+0.92*u**0.8,t,d,0.42)
+    elif i==1: s_bench3d(ctx,0.12+0.74*u,t,d)
+    elif i==2: s_nasa(ctx,0.12+0.58*u,t,d)
+    elif i==3:
+        hp=pack3d(ctx,W/2-40,440,-0.75+0.8*u,-0.42,eo(u*1.4),t,1.0,scale=1.3)
+        text(ctx,f'+{int(160*eo(u*1.4))} mΩ',hp[0]+90,hp[1]-104,60,B.RED,1,black=True,mono=True)
+    else:
+        text(ctx,'Ohmen',W/2,470,250,B.INK,1,black=True,align='c'); text(ctx,'catches a failing battery before it gets hot',W/2,570,38,B.RED,eo(u*3),bold=True,align='c')
+    ctx.restore()
+    if CAPC[i]:
+        ctx.new_path(); ctx.rectangle(0,796,W,104); ctx.set_source_rgb(*B.BG); ctx.fill()
+        r=eo((t-a_)/0.14); text(ctx,CAPC[i],W/2,862+18*(1-r),54,B.INK,r,black=True,align='c')
 # ---------- palettes ----------
 WHITE=(0.972,0.972,0.968); INKC=(0.055,0.06,0.07); VERM=(0.93,0.25,0.11)
 PL=dict(BG=WHITE,INK=INKC,MUT=(0.42,0.45,0.49),DIM=(0.895,0.90,0.91),TEAL=INKC,RED=VERM,AMB=VERM)
@@ -154,7 +162,7 @@ def setpal(P):
 lines=dict(json.load(open('/tmp/vo/script.json'))); vd=B.vd
 TL=[]
 def add(fn,dd,vos,sf,word,pal,shake=()): TL.append((fn,q(dd),vos,sf,word,shake,pal))
-add(s_cold,4.5,[],[],'',PL)
+add(s_cold,6.0,[],[],'',PL)
 add(s_hook2,vd['01']+1.2,[('01',0.5)],[],'',PL,('hookalarm',))
 add(s_problem3d,vd['02']+1.0,[('02',0.6)],[],'Heat.',PD)
 add(s_idea,vd['03']+1.0,[('03',0.6)],[],'Cause.',PL)
