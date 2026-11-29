@@ -20,7 +20,7 @@ Ohmen fits a small physics model of every pack, live, inside the stream:
 3. **Thermal forecast.** Combined with the pack's thermal datasheet values, the fitted R0 and the recent current load predict where the temperature is heading, and **how many minutes remain before the 55°C cut-off**.
 4. **Driver alert.** When the status changes (OK → WATCH → ALERT), Ohmen sends the rider a fixed English or Hindi message built from a template.
 
-The demo races Ohmen against the plain rule (`pack_t ≥ 55`), which runs as Condense's own prebuilt Alert Utility on the same topic. On the offline bench (`python tests/bench.py`: 20 faulty and 20 healthy simulated packs, 50 sim minutes each), Ohmen warned on **all 20 faulty packs, 1.6 to 2.8 minutes after the fault started**. That was a **median of 7.4 minutes before the 55°C alarm** (2.2 minutes at worst). It raised **0 false alarms** on the 20 healthy packs. Three faulty packs never reached 55°C at all, so the threshold never fired for them, while Ohmen still flagged them.
+The demo races Ohmen against the plain rule (`pack_t ≥ 55`), which runs as a second Condense transform (`ohmen-threshold`, the same image in its plain threshold mode) on the same topic. On the offline bench (`python tests/bench.py`: 20 faulty and 20 healthy simulated packs, 50 sim minutes each), Ohmen warned on **all 20 faulty packs, 1.6 to 2.8 minutes after the fault started**. That was a **median of 7.4 minutes before the 55°C alarm** (2.2 minutes at worst). It raised **0 false alarms** on the 20 healthy packs. Three faulty packs never reached 55°C at all, so the threshold never fired for them, while Ohmen still flagged them.
 
 **Cost per use:** about 36 µs of CPU per message and **0 LLM calls**. That works out to roughly **₹3.5 per 1,000 vehicles per day**, assuming ₹4 per vCPU-hour. The console shows this figure live, measured inside the transform.
 
@@ -30,7 +30,7 @@ The demo races Ohmen against the plain rule (`pack_t ≥ 55`), which runs as Con
 |---|---|---|
 | Custom **input connector** (Applications, built from this repo) | `ohmen-pulse`: fleet simulator, 8 e-scooters, CAN/BMS-style frames | → `voltstream.telemetry`, `voltstream.truth`; ← `voltstream.control` |
 | Custom **transform** (Applications, built from this repo) | `ohmen-core`: RLS model fit, baseline, thermal ETA, alerts | `voltstream.telemetry` → `voltstream.health`, `voltstream.alerts`, `voltstream.metrics` |
-| Prebuilt **Alert Utility** | the old way: `pack_t ≥ 55` | `voltstream.telemetry` → `voltstream.baseline` |
+| Custom **transform** `ohmen-threshold` (same image, `OHMEN_ROLE=baseline`) | the old way: `pack_t ≥ 55` | `voltstream_.telemetry` → `voltstream_.baseline` |
 | Managed Kafka (shared cluster, team prefix ACL) | all topics above | |
 | Pipeline canvas | auto-drawn from matching topics | |
 
@@ -47,7 +47,7 @@ One Docker image serves every app. `OHMEN_ROLE` picks which one runs.
 3. Do the same for `ohmen-pulse`, published as an **Input Connector**.
 4. **Connectors → Custom → ohmen-pulse**, with ENVs `OHMEN_ROLE=pulse`, `OHMEN_PREFIX=voltstream`, `OHMEN_SIM_SPEED=5` and the Kafka ENVs below. Deploy.
 5. **Pipeline → Add Transform → Custom → ohmen-core**, with ENVs `OHMEN_ROLE=core`, `OHMEN_PREFIX=voltstream` and the Kafka ENVs. Deploy.
-6. **Pipeline → Add Transform → Prebuilt → Alert Utility**, with input `voltstream.telemetry`, condition `pack_t >= 55` and output `voltstream.baseline`.
+6. **Pipeline → Add → Transform → ohmen-core** a second time, titled `ohmen-threshold`, with `OHMEN_ROLE=baseline`. It applies the plain `pack_t >= 55` rule to the same topic. (This Condense version's library has no prebuilt Alert Utility.)
 7. Run the console anywhere: `OHMEN_ROLE=dash python -m ohmen`, with the Kafka ENVs set.
 
 ### Configuration (no secret values here)
@@ -74,7 +74,7 @@ pip install -r requirements.txt
 export OHMEN_PREFIX=voltstream
 python -m ohmen dash &        # http://localhost:8080
 python -m ohmen core &
-python -m ohmen baseline &    # stands in for the Condense Alert Utility
+python -m ohmen baseline &    # the plain 55°C rule; on Condense it is the ohmen-threshold deploy
 OHMEN_SIM_SPEED=10 OHMEN_AUTO_FAULT="WB07-E103@360" python -m ohmen pulse
 python tests/test_observer.py
 ```
@@ -87,7 +87,7 @@ At any time, click **Inject loose busbar** in the console to fault the focused s
 
 ## Limitations (honest)
 
-- **All data is simulated.** No real vehicle data was available. The simulator and the observer share the same model structure, which flatters the fit. The next step is replaying a public cell-cycling dataset through the same pipeline.
+- **The live demo data is simulated.** No real vehicle data was available, and the simulator and the observer share the same model structure, which flatters the fit. To check the estimator on real data, `tools/replay_nasa.py` replays 11.4 M real samples from four NASA random-walk 18650 cells: Ohmen's R0 tracks an independent step read with r 0.93-0.98 and capacity fade with r −0.90 to −0.95, but rises less than that read, so slow ageing would need a lower alert line. See [docs/REAL_DATA.md](docs/REAL_DATA.md).
 - Thermal parameters (`h`, `Cth`) and ambient temperature are fleet config, not learned per pack.
 - Pack-level only. A per-cell version would localise the weak cell or joint.
 - 1 Hz telemetry. Faster sampling would let the fit separate R0 from R1 better.

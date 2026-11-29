@@ -1,0 +1,514 @@
+[
+ {
+  "summary": {
+   "cell": "RW3",
+   "msgs": 3005994,
+   "us_per_msg": 5.9,
+   "epochs": 21,
+   "cap_first_last_ah": [
+    1.9434,
+    1.0597
+   ],
+   "ohmen_first_last_mohm": [
+    78.1,
+    103.7
+   ],
+   "edge_first_last_mohm": [
+    79.0,
+    141.5
+   ],
+   "corr_ohmen_vs_edge": 0.953,
+   "corr_ohmen_vs_capacity": -0.943,
+   "median_abs_err_vs_edge_pct": 12.1,
+   "watch_at_capacity_ah": 1.0597
+  },
+  "epochs": [
+   {
+    "cap_ah": 1.9434,
+    "ohmen_mohm": 78.1,
+    "edge_mohm": 79.0,
+    "n": 436
+   },
+   {
+    "cap_ah": 1.8632,
+    "ohmen_mohm": 80.1,
+    "edge_mohm": 81.0,
+    "n": 381
+   },
+   {
+    "cap_ah": 1.8012,
+    "ohmen_mohm": 82.4,
+    "edge_mohm": 83.0,
+    "n": 368
+   },
+   {
+    "cap_ah": 1.7539,
+    "ohmen_mohm": 84.6,
+    "edge_mohm": 87.4,
+    "n": 362
+   },
+   {
+    "cap_ah": 1.704,
+    "ohmen_mohm": 86.7,
+    "edge_mohm": 89.0,
+    "n": 328
+   },
+   {
+    "cap_ah": 1.674,
+    "ohmen_mohm": 88.1,
+    "edge_mohm": 92.0,
+    "n": 333
+   },
+   {
+    "cap_ah": 1.6395,
+    "ohmen_mohm": 90.0,
+    "edge_mohm": 93.3,
+    "n": 300
+   },
+   {
+    "cap_ah": 1.5884,
+    "ohmen_mohm": 91.6,
+    "edge_mohm": 96.7,
+    "n": 304
+   },
+   {
+    "cap_ah": 1.6289,
+    "ohmen_mohm": 93.3,
+    "edge_mohm": 99.8,
+    "n": 158
+   },
+   {
+    "cap_ah": 1.5558,
+    "ohmen_mohm": 87.1,
+    "edge_mohm": 99.0,
+    "n": 297
+   },
+   {
+    "cap_ah": 1.5212,
+    "ohmen_mohm": 88.4,
+    "edge_mohm": 100.6,
+    "n": 280
+   },
+   {
+    "cap_ah": 1.4856,
+    "ohmen_mohm": 89.3,
+    "edge_mohm": 103.5,
+    "n": 260
+   },
+   {
+    "cap_ah": 1.4425,
+    "ohmen_mohm": 90.6,
+    "edge_mohm": 104.9,
+    "n": 261
+   },
+   {
+    "cap_ah": 1.3736,
+    "ohmen_mohm": 92.5,
+    "edge_mohm": 111.2,
+    "n": 232
+   },
+   {
+    "cap_ah": 1.3278,
+    "ohmen_mohm": 94.2,
+    "edge_mohm": 116.0,
+    "n": 228
+   },
+   {
+    "cap_ah": 1.3347,
+    "ohmen_mohm": 96.5,
+    "edge_mohm": 115.6,
+    "n": 156
+   },
+   {
+    "cap_ah": 1.2924,
+    "ohmen_mohm": 95.3,
+    "edge_mohm": 114.5,
+    "n": 178
+   },
+   {
+    "cap_ah": 1.2335,
+    "ohmen_mohm": 95.2,
+    "edge_mohm": 119.2,
+    "n": 128
+   },
+   {
+    "cap_ah": 1.2028,
+    "ohmen_mohm": 96.7,
+    "edge_mohm": 119.5,
+    "n": 163
+   },
+   {
+    "cap_ah": 1.0931,
+    "ohmen_mohm": 100.0,
+    "edge_mohm": 128.1,
+    "n": 161
+   },
+   {
+    "cap_ah": 1.0597,
+    "ohmen_mohm": 103.7,
+    "edge_mohm": 141.5,
+    "n": 119
+   }
+  ]
+ },
+ {
+  "summary": {
+   "cell": "RW4",
+   "msgs": 2752836,
+   "us_per_msg": 5.5,
+   "epochs": 18,
+   "cap_first_last_ah": [
+    1.8816,
+    1.138
+   ],
+   "ohmen_first_last_mohm": [
+    79.4,
+    98.9
+   ],
+   "edge_first_last_mohm": [
+    80.0,
+    129.9
+   ],
+   "corr_ohmen_vs_edge": 0.946,
+   "corr_ohmen_vs_capacity": -0.945,
+   "median_abs_err_vs_edge_pct": 9.2,
+   "watch_at_capacity_ah": null
+  },
+  "epochs": [
+   {
+    "cap_ah": 1.8816,
+    "ohmen_mohm": 79.4,
+    "edge_mohm": 80.0,
+    "n": 392
+   },
+   {
+    "cap_ah": 1.8084,
+    "ohmen_mohm": 82.6,
+    "edge_mohm": 83.0,
+    "n": 368
+   },
+   {
+    "cap_ah": 1.7518,
+    "ohmen_mohm": 83.8,
+    "edge_mohm": 84.6,
+    "n": 336
+   },
+   {
+    "cap_ah": 1.7047,
+    "ohmen_mohm": 86.2,
+    "edge_mohm": 88.3,
+    "n": 349
+   },
+   {
+    "cap_ah": 1.6633,
+    "ohmen_mohm": 87.8,
+    "edge_mohm": 89.5,
+    "n": 320
+   },
+   {
+    "cap_ah": 1.6265,
+    "ohmen_mohm": 88.6,
+    "edge_mohm": 90.0,
+    "n": 323
+   },
+   {
+    "cap_ah": 1.5886,
+    "ohmen_mohm": 90.2,
+    "edge_mohm": 92.6,
+    "n": 291
+   },
+   {
+    "cap_ah": 1.6193,
+    "ohmen_mohm": 90.8,
+    "edge_mohm": 94.5,
+    "n": 261
+   },
+   {
+    "cap_ah": 1.5409,
+    "ohmen_mohm": 86.5,
+    "edge_mohm": 94.6,
+    "n": 285
+   },
+   {
+    "cap_ah": 1.5144,
+    "ohmen_mohm": 88.3,
+    "edge_mohm": 98.0,
+    "n": 276
+   },
+   {
+    "cap_ah": 1.4687,
+    "ohmen_mohm": 88.3,
+    "edge_mohm": 98.6,
+    "n": 242
+   },
+   {
+    "cap_ah": 1.4017,
+    "ohmen_mohm": 90.4,
+    "edge_mohm": 103.8,
+    "n": 255
+   },
+   {
+    "cap_ah": 1.3487,
+    "ohmen_mohm": 92.9,
+    "edge_mohm": 111.6,
+    "n": 180
+   },
+   {
+    "cap_ah": 1.3216,
+    "ohmen_mohm": 94.9,
+    "edge_mohm": 114.5,
+    "n": 168
+   },
+   {
+    "cap_ah": 1.2775,
+    "ohmen_mohm": 94.6,
+    "edge_mohm": 113.7,
+    "n": 157
+   },
+   {
+    "cap_ah": 1.2401,
+    "ohmen_mohm": 95.0,
+    "edge_mohm": 115.0,
+    "n": 59
+   },
+   {
+    "cap_ah": 1.2111,
+    "ohmen_mohm": 95.8,
+    "edge_mohm": 119.0,
+    "n": 165
+   },
+   {
+    "cap_ah": 1.138,
+    "ohmen_mohm": 98.9,
+    "edge_mohm": 129.9,
+    "n": 125
+   }
+  ]
+ },
+ {
+  "summary": {
+   "cell": "RW5",
+   "msgs": 2857789,
+   "us_per_msg": 5.6,
+   "epochs": 19,
+   "cap_first_last_ah": [
+    1.8901,
+    1.1196
+   ],
+   "ohmen_first_last_mohm": [
+    81.9,
+    101.3
+   ],
+   "edge_first_last_mohm": [
+    82.5,
+    130.0
+   ],
+   "corr_ohmen_vs_edge": 0.926,
+   "corr_ohmen_vs_capacity": -0.927,
+   "median_abs_err_vs_edge_pct": 9.3,
+   "watch_at_capacity_ah": null
+  },
+  "epochs": [
+   {
+    "cap_ah": 1.8901,
+    "ohmen_mohm": 81.9,
+    "edge_mohm": 82.5,
+    "n": 395
+   },
+   {
+    "cap_ah": 1.823,
+    "ohmen_mohm": 85.1,
+    "edge_mohm": 86.4,
+    "n": 382
+   },
+   {
+    "cap_ah": 1.7736,
+    "ohmen_mohm": 88.4,
+    "edge_mohm": 88.8,
+    "n": 371
+   },
+   {
+    "cap_ah": 1.7241,
+    "ohmen_mohm": 89.0,
+    "edge_mohm": 90.8,
+    "n": 337
+   },
+   {
+    "cap_ah": 1.6753,
+    "ohmen_mohm": 92.1,
+    "edge_mohm": 93.9,
+    "n": 306
+   },
+   {
+    "cap_ah": 1.6532,
+    "ohmen_mohm": 92.2,
+    "edge_mohm": 94.3,
+    "n": 334
+   },
+   {
+    "cap_ah": 1.6023,
+    "ohmen_mohm": 93.2,
+    "edge_mohm": 96.0,
+    "n": 305
+   },
+   {
+    "cap_ah": 1.5736,
+    "ohmen_mohm": 93.9,
+    "edge_mohm": 98.4,
+    "n": 290
+   },
+   {
+    "cap_ah": 1.6233,
+    "ohmen_mohm": 96.0,
+    "edge_mohm": 99.3,
+    "n": 27
+   },
+   {
+    "cap_ah": 1.5456,
+    "ohmen_mohm": 92.1,
+    "edge_mohm": 101.5,
+    "n": 294
+   },
+   {
+    "cap_ah": 1.504,
+    "ohmen_mohm": 93.3,
+    "edge_mohm": 103.7,
+    "n": 291
+   },
+   {
+    "cap_ah": 1.4589,
+    "ohmen_mohm": 93.8,
+    "edge_mohm": 103.8,
+    "n": 271
+   },
+   {
+    "cap_ah": 1.3959,
+    "ohmen_mohm": 94.4,
+    "edge_mohm": 106.8,
+    "n": 246
+   },
+   {
+    "cap_ah": 1.3498,
+    "ohmen_mohm": 97.3,
+    "edge_mohm": 111.7,
+    "n": 189
+   },
+   {
+    "cap_ah": 1.3172,
+    "ohmen_mohm": 98.7,
+    "edge_mohm": 119.9,
+    "n": 192
+   },
+   {
+    "cap_ah": 1.3203,
+    "ohmen_mohm": 98.5,
+    "edge_mohm": 116.8,
+    "n": 172
+   },
+   {
+    "cap_ah": 1.2533,
+    "ohmen_mohm": 97.2,
+    "edge_mohm": 116.5,
+    "n": 132
+   },
+   {
+    "cap_ah": 1.2156,
+    "ohmen_mohm": 99.2,
+    "edge_mohm": 122.0,
+    "n": 141
+   },
+   {
+    "cap_ah": 1.1196,
+    "ohmen_mohm": 101.3,
+    "edge_mohm": 130.0,
+    "n": 157
+   }
+  ]
+ },
+ {
+  "summary": {
+   "cell": "RW6",
+   "msgs": 1755264,
+   "us_per_msg": 5.5,
+   "epochs": 10,
+   "cap_first_last_ah": [
+    1.855,
+    1.3042
+   ],
+   "ohmen_first_last_mohm": [
+    96.0,
+    107.9
+   ],
+   "edge_first_last_mohm": [
+    100.0,
+    118.9
+   ],
+   "corr_ohmen_vs_edge": 0.984,
+   "corr_ohmen_vs_capacity": -0.897,
+   "median_abs_err_vs_edge_pct": 5.7,
+   "watch_at_capacity_ah": null
+  },
+  "epochs": [
+   {
+    "cap_ah": 1.855,
+    "ohmen_mohm": 96.0,
+    "edge_mohm": 100.0,
+    "n": 372
+   },
+   {
+    "cap_ah": 1.7914,
+    "ohmen_mohm": 97.5,
+    "edge_mohm": 100.8,
+    "n": 338
+   },
+   {
+    "cap_ah": 1.758,
+    "ohmen_mohm": 95.5,
+    "edge_mohm": 99.2,
+    "n": 354
+   },
+   {
+    "cap_ah": 1.691,
+    "ohmen_mohm": 95.7,
+    "edge_mohm": 99.4,
+    "n": 326
+   },
+   {
+    "cap_ah": 1.6418,
+    "ohmen_mohm": 95.9,
+    "edge_mohm": 102.0,
+    "n": 305
+   },
+   {
+    "cap_ah": 1.5783,
+    "ohmen_mohm": 98.2,
+    "edge_mohm": 104.8,
+    "n": 274
+   },
+   {
+    "cap_ah": 1.5396,
+    "ohmen_mohm": 99.2,
+    "edge_mohm": 104.9,
+    "n": 295
+   },
+   {
+    "cap_ah": 1.4984,
+    "ohmen_mohm": 100.5,
+    "edge_mohm": 108.4,
+    "n": 169
+   },
+   {
+    "cap_ah": 1.3988,
+    "ohmen_mohm": 105.3,
+    "edge_mohm": 112.9,
+    "n": 241
+   },
+   {
+    "cap_ah": 1.3042,
+    "ohmen_mohm": 107.9,
+    "edge_mohm": 118.9,
+    "n": 183
+   }
+  ]
+ }
+]

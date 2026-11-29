@@ -38,6 +38,7 @@ class Config:
     max_err_v: float = 8.0      # reject a sample whose prediction error is absurd (sensor glitch)
     max_gap_s: float = 5.0      # a longer gap in the stream breaks the regression chain
     p_cap: float = 1e4          # covariance blow-up guard
+    edge_only: bool = False     # adapt only on a current step (used for differenced real-cell replays)
 
 
 @dataclass
@@ -78,14 +79,17 @@ class Observer:
             pred = sum(p * t for p, t in zip(phi, th))
             err = e - pred
             # only adapt when the current actually excites the dynamics
-            if abs(i) + abs(s.i_prev) > cfg.min_excitation_a and abs(err) < cfg.max_err_v:
+            excite = abs(i) if cfg.edge_only else abs(i) + abs(s.i_prev)
+            if excite > cfg.min_excitation_a and abs(err) < cfg.max_err_v:
                 P = s.P
                 Pphi = [sum(P[r][c] * phi[c] for c in range(NP)) for r in range(NP)]
                 denom = cfg.lam + sum(phi[r] * Pphi[r] for r in range(NP))
                 k = [x / denom for x in Pphi]
                 s.theta = [th[r] + k[r] * err for r in range(NP)]
-                s.P = [[(P[r][c] - k[r] * Pphi[c]) / cfg.lam for c in range(NP)] for r in range(NP)]
-                if sum(s.P[r][r] for r in range(NP)) > cfg.p_cap:
+                Pn = [[(P[r][c] - k[r] * Pphi[c]) / cfg.lam for c in range(NP)] for r in range(NP)]
+                # keep P symmetric; rounding can otherwise make it indefinite on long real streams
+                s.P = [[0.5 * (Pn[r][c] + Pn[c][r]) for c in range(NP)] for r in range(NP)]
+                if sum(s.P[r][r] for r in range(NP)) > cfg.p_cap or min(s.P[r][r] for r in range(NP)) <= 0.0:
                     s.P = [[(100.0 if r == c else 0.0) for c in range(NP)] for r in range(NP)]
             s.resid_ewma = 0.98 * s.resid_ewma + 0.02 * min(abs(err), cfg.max_err_v)
             s.n += 1
