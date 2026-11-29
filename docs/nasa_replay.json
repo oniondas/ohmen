@@ -3,7 +3,7 @@
   "summary": {
    "cell": "RW3",
    "msgs": 3005994,
-   "us_per_msg": 5.9,
+   "us_per_msg": 6.2,
    "epochs": 21,
    "cap_first_last_ah": [
     1.9434,
@@ -20,7 +20,9 @@
    "corr_ohmen_vs_edge": 0.953,
    "corr_ohmen_vs_capacity": -0.943,
    "median_abs_err_vs_edge_pct": 12.1,
-   "watch_at_capacity_ah": 1.0597
+   "watch_at_capacity_ah": 1.0597,
+   "service_due_at_capacity_ah": 1.674,
+   "service_due_at_pct_of_new": 86.1
   },
   "epochs": [
    {
@@ -155,7 +157,7 @@
   "summary": {
    "cell": "RW4",
    "msgs": 2752836,
-   "us_per_msg": 5.5,
+   "us_per_msg": 5.7,
    "epochs": 18,
    "cap_first_last_ah": [
     1.8816,
@@ -172,7 +174,9 @@
    "corr_ohmen_vs_edge": 0.946,
    "corr_ohmen_vs_capacity": -0.945,
    "median_abs_err_vs_edge_pct": 9.2,
-   "watch_at_capacity_ah": null
+   "watch_at_capacity_ah": null,
+   "service_due_at_capacity_ah": 1.5886,
+   "service_due_at_pct_of_new": 84.4
   },
   "epochs": [
    {
@@ -289,7 +293,7 @@
   "summary": {
    "cell": "RW5",
    "msgs": 2857789,
-   "us_per_msg": 5.6,
+   "us_per_msg": 5.9,
    "epochs": 19,
    "cap_first_last_ah": [
     1.8901,
@@ -306,7 +310,9 @@
    "corr_ohmen_vs_edge": 0.926,
    "corr_ohmen_vs_capacity": -0.927,
    "median_abs_err_vs_edge_pct": 9.3,
-   "watch_at_capacity_ah": null
+   "watch_at_capacity_ah": null,
+   "service_due_at_capacity_ah": 1.6753,
+   "service_due_at_pct_of_new": 88.6
   },
   "epochs": [
    {
@@ -429,7 +435,7 @@
   "summary": {
    "cell": "RW6",
    "msgs": 1755264,
-   "us_per_msg": 5.5,
+   "us_per_msg": 6.0,
    "epochs": 10,
    "cap_first_last_ah": [
     1.855,
@@ -446,7 +452,9 @@
    "corr_ohmen_vs_edge": 0.984,
    "corr_ohmen_vs_capacity": -0.897,
    "median_abs_err_vs_edge_pct": 5.7,
-   "watch_at_capacity_ah": null
+   "watch_at_capacity_ah": null,
+   "service_due_at_capacity_ah": 1.3042,
+   "service_due_at_pct_of_new": 70.3
   },
   "epochs": [
    {

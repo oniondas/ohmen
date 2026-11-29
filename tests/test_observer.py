@@ -65,3 +65,10 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+def test_service_due_line():
+    from ohmen.ageing import service_due
+    assert service_due([80, 80, 82, 85, 88.5, 90]) == 4
+    assert service_due([80, 80, 81, 82]) is None
+    assert service_due([80]) is None

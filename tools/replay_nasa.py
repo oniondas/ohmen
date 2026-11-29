@@ -29,6 +29,7 @@ import numpy as np
 import scipy.io as sio
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ohmen.ageing import service_due  # noqa: E402
 from ohmen.observer import Config, Observer  # noqa: E402
 
 CELL_CFG = dict(min_excitation_a=0.2, warmup=300, baseline_n=1, max_err_v=8.0, edge_only=True, lam=0.98)
@@ -85,6 +86,8 @@ def summarise(r: dict) -> dict:
     c = np.array([e["cap_ah"] for e in ep])
     base = o[0]
     watch = next((e for e in ep if e["ohmen_mohm"] / base >= 1.30), None)
+    k = service_due([float(x) for x in o])
+    svc = ep[k]["cap_ah"] if k is not None else None
     return {
         "cell": r["cell"], "msgs": r["msgs"], "us_per_msg": r["us_per_msg"], "epochs": len(ep),
         "cap_first_last_ah": [float(c[0]), float(c[-1])],
@@ -94,6 +97,8 @@ def summarise(r: dict) -> dict:
         "corr_ohmen_vs_capacity": round(float(np.corrcoef(o, c)[0, 1]), 3),
         "median_abs_err_vs_edge_pct": round(float(np.median(np.abs(o - g) / g) * 100), 1),
         "watch_at_capacity_ah": watch["cap_ah"] if watch else None,
+        "service_due_at_capacity_ah": svc,
+        "service_due_at_pct_of_new": round(svc / float(c[0]) * 100, 1) if svc else None,
     }
 
 

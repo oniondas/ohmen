@@ -89,7 +89,7 @@ At any time, click **Inject loose busbar** in the console to fault the focused s
 
 ## Limitations (honest)
 
-- **The live demo data is simulated.** No real vehicle data was available, and the simulator and the observer share the same model structure, which flatters the fit. To check the estimator on real data, `tools/replay_nasa.py` replays 11.4 M real samples from four NASA random-walk 18650 cells: Ohmen's R0 tracks an independent step read with r 0.93-0.98 and capacity fade with r −0.90 to −0.95, but rises less than that read, so slow ageing would need a lower alert line. See [docs/REAL_DATA.md](docs/REAL_DATA.md).
+- **The live demo data is simulated.** No real vehicle data was available, and the simulator and the observer share the same model structure, which flatters the fit. To check the estimator on real data, `tools/replay_nasa.py` replays 11.4 M real samples from four NASA random-walk 18650 cells: Ohmen's R0 tracks an independent step read with r 0.93-0.98 and capacity fade with r −0.90 to −0.95, and a slow SERVICE line (`ohmen/ageing.py`, R0 +10% over the pack's own first periods) flags 3 of 4 cells before 80% capacity (in-sample). See [docs/REAL_DATA.md](docs/REAL_DATA.md).
 - Thermal parameters (`h`, `Cth`) and ambient temperature are fleet config, not learned per pack.
 - Pack-level only. A per-cell version would localise the weak cell or joint.
 - 1 Hz telemetry. Faster sampling would let the fit separate R0 from R1 better.

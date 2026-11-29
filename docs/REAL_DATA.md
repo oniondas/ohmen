@@ -17,10 +17,21 @@ Cost: about 5.6 µs per message in plain Python on one CPU core.
 
 ![NASA replay](nasa_replay.png)
 
+**Service-due line (new, `ohmen/ageing.py`).** Because the fast alarm is built for sudden faults, a second, slow line runs on per-period medians of the same in-stream R0: SERVICE when a period's median is 10% above the pack's own first two periods. On these cells it fires at:
+
+| Cell | SERVICE at capacity | % of new capacity |
+|---|---|---|
+| RW3 | 1.67 Ah | 86% |
+| RW4 | 1.59 Ah | 84% |
+| RW5 | 1.68 Ah | 89% |
+| RW6 | 1.30 Ah | 70% |
+
+Three of four cells are flagged before the common 80% end-of-life mark; RW6, whose resistance rose least, only at 70%. The 1.10 line was picked on these same four cells, so it is in-sample: it needs checking on other cells before anyone trusts it.
+
 **What this shows:** on real cells the in-stream estimate starts within 1-4% of the step read and tracks ageing closely (r 0.93-0.98).
 
 **Limits, stated plainly:**
 - Ohmen's R0 rises less than the 1-s read (+24-33% vs +50-79%). The 1-s read also includes fast charge-transfer polarisation, which grows faster with age than pure ohmic resistance. Ohmen separates the two.
-- So the default WATCH line (R0 × 1.30 of the pack's own baseline) is crossed only by RW3 at end of life. Slow ageing would need its own, lower line. Ohmen's alert is tuned for faster faults, such as a failing weld or cell, which this dataset does not contain.
+- So the fast WATCH line (R0 × 1.30 of the pack's own baseline) is crossed only by RW3 at end of life, which is why the slow SERVICE line above exists. The fast alert is tuned for faults such as a failing weld or cell, which this dataset does not contain.
 - These are single lab cells at room temperature, not vehicle packs. The thermal forecast is not exercised here.
 - Two estimator fixes came out of this replay and are now in `ohmen/observer.py`: the covariance matrix is kept symmetric with a reset if it turns indefinite (it went indefinite after ~2 M real samples), and an `edge_only` excitation option for differenced input.
