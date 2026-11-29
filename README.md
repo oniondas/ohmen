@@ -1,8 +1,17 @@
-# Ohmen
+# Ohmen (team VoltStream, CFG-WVMG)
 
-**Demo video (1:57):** [docs/Ohmen_demo.mp4](docs/Ohmen_demo.mp4)
+**Sees a battery's death coming.** A real-time EV pack health pipeline on [Condense](https://www.condense.io), built for Configure 2026.
 
-**Sees a battery's death coming.** A real-time EV pack health pipeline on [Condense](https://www.condense.io), built for Configure 2026 (team VoltStream, CFG-WVMG).
+**In one line:** a plain BMS rule waits for the pack to hit 55°C. Ohmen tracks each pack's resistance against *its own* healthy baseline, in the stream, and warns minutes earlier: **17 min 59 s earlier** in the recorded race, a **median of 7.4 min earlier** across 20 simulated faults, with **0 false alarms** on 20 healthy packs.
+
+**Payoff:** about ₹3.5 of compute per 1,000 vehicles per day, which is ≈ ₹0.11 per scooter per month, with 0 AI model calls. That is a tiny fraction of the cost of one stranded delivery or one pack replacement.
+
+| Watch this | Link |
+|---|---|
+| Demo video (2:03, animated explainer) | [docs/Ohmen_demo.mp4](docs/Ohmen_demo.mp4) |
+| Recorded console replay: the live race on the stream (2:52, no audio) | [docs/ohmen_console_race.mp4](docs/ohmen_console_race.mp4) |
+| Real-data check on NASA cells | [docs/REAL_DATA.md](docs/REAL_DATA.md) |
+| Architecture | [docs/architecture.png](docs/architecture.png) |
 
 ![console](docs/console.png)
 
@@ -99,7 +108,7 @@ At any time, click **Inject loose busbar** in the console to fault the focused s
 
 - **Built during the window:** all backend and pipeline code was written on 28 and 29 Nov 2026. No prebuilt backend was used.
 - **Reused code and assets:** none from earlier projects. Libraries: `confluent-kafka` (Apache-2.0). Fonts: IBM Plex Sans and IBM Plex Mono via Google Fonts (SIL OFL). Base image: `python:3.12-slim`.
-- **AI tools:** Claude (Anthropic) was used as a coding, design and writing assistant. It drafted the simulator, observer, console, tests, diagram and this README. The author reviewed the design, and every number in this README is checked by `tests/test_observer.py` and `tests/bench.py` (output in `docs/bench.txt`) against the simulator's hidden ground truth. The demo video's narration was generated with Google Gemini TTS (gemini-3.1-flash-tts-preview); its music and sound effects are synthesised in code.
+- **AI tools:** Claude (Anthropic) was used as a coding, design and writing assistant. It drafted the simulator, observer, console, tests, diagram and this README. The author reviewed the design, and every number in this README is checked by `tests/test_observer.py` and `tests/bench.py` (output in `docs/bench.txt`) against the simulator's hidden ground truth. The demo video's narration was generated with Google Gemini TTS (gemini-3.1-flash-tts-preview); its animation, music and sound effects are drawn and synthesised in code.
 - **Outside help:** none.
 - **Data:** synthetic only. No personal data, and no real vehicles are read or controlled.
 

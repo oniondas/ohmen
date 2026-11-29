@@ -1,0 +1,12 @@
+[
+ ["01","Fifty-five degrees. That's when today's battery alarm fires. By then, the scooter is already dying."],
+ ["02","A loose busbar in a delivery scooter's pack adds resistance. Resistance turns into heat, every single trip. Watch the temperature, and you find out last."],
+ ["03","Ohmen watches the cause instead. It fits a live circuit model to every pack, every second, right inside the stream."],
+ ["04","And it runs on Condense. A custom input connector streams the fleet. Our custom transform fits the model. A second transform runs the old fifty-five degree rule on the same topic, so the two can race. Seven Kafka topics, all live."],
+ ["05","Here's the race. We inject a fault on one scooter. Its resistance climbs away from its own normal. Ohmen raises a watch, then an alert, with the minutes left to cut-off, in Hindi and English."],
+ ["06","The old rule? It fires eighteen minutes later."],
+ ["07","Across twenty faulty packs: twenty caught. A median of seven and a half minutes earlier. Zero false alarms."],
+ ["08","Then we tried real data. Eleven million readings from NASA battery cells. Ohmen's estimate tracks the lab measurement, with a correlation of zero point nine five, and flags wearing-out cells before end of life."],
+ ["09","It costs about three and a half rupees per thousand vehicles a day. No AI model calls. The fleet is simulated; the physics is real, and the limits are in the repo."],
+ ["10","Ohmen. Resistance first. Temperature second."]
+]
