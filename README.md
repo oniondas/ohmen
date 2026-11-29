@@ -99,7 +99,7 @@ At any time, click **Inject loose busbar** in the console to fault the focused s
 
 - **Built during the window:** all backend and pipeline code was written on 28 and 29 Nov 2026. No prebuilt backend was used.
 - **Reused code and assets:** none from earlier projects. Libraries: `confluent-kafka` (Apache-2.0). Fonts: IBM Plex Sans and IBM Plex Mono via Google Fonts (SIL OFL). Base image: `python:3.12-slim`.
-- **AI tools:** Claude (Anthropic) was used as a coding, design and writing assistant. It drafted the simulator, observer, console, tests, diagram and this README. The author reviewed the design, and every number in this README is checked by `tests/test_observer.py` and `tests/bench.py` (output in `docs/bench.txt`) against the simulator's hidden ground truth.
+- **AI tools:** Claude (Anthropic) was used as a coding, design and writing assistant. It drafted the simulator, observer, console, tests, diagram and this README. The author reviewed the design, and every number in this README is checked by `tests/test_observer.py` and `tests/bench.py` (output in `docs/bench.txt`) against the simulator's hidden ground truth. The demo video's narration was generated with Google Gemini TTS (gemini-3.1-flash-tts-preview); its music and sound effects are synthesised in code.
 - **Outside help:** none.
 - **Data:** synthetic only. No personal data, and no real vehicles are read or controlled.
 
