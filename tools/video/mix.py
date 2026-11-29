@@ -74,7 +74,7 @@ def riser(at,d):
     add(fx,(lp(n,5)*0.6+0.3*sw)*env,at-d,0.3)
 for i,s in enumerate(starts):
     if i>0: whoosh(s,0.4,0.3); x=tvec(.5); add(fx,np.sin(2*np.pi*(40+90*np.exp(-x*25))*x)*np.exp(-x*7),s,0.6); whoosh(s+0.6,0.35,0.22)
-    if i in (2,6,9): impact(s,0.7)
+    if i in (2,6,9,10): impact(s,0.7)
 riser(hook_alarm,3.0); riser(ralarm,4.0); riser(starts[2],1.5)
 for kind,at in tl['sfx']:
     if kind=='alarm':
@@ -85,7 +85,8 @@ for kind,at in tl['sfx']:
     elif kind=='ping':
         x=tvec(1.4); add(fx,(np.sin(2*np.pi*1320*x)+.5*np.sin(2*np.pi*1980*x))*np.exp(-x*3.5),at,0.22)
 # number-ticks during counters (bench, cost)
-for i in (6,8):
+for at in tl.get('cam',[]): whoosh(at+0.1,0.3,0.13)
+for i in (6,9):
     s=starts[i]
     for k in range(10): add(fx,TICK,s+0.6+k*0.12,0.12)
 voice=np.zeros(N)
@@ -111,5 +112,5 @@ for k,at in tl['vo_at']: ass.append(f"Dialogue: 0,{ts(at)},{ts(at+d(f'{VO}/{PFX}
 open('/tmp/v4/subs.ass','w').write('\n'.join(ass))
 open('/tmp/v4/list.txt','w').write(''.join(f"file '/tmp/v4/part{i}.mp4'\n" for i in range(4)))
 subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','/tmp/v4/list.txt','-c','copy','/tmp/v4/video.mp4'],check=True)
-subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/v4/video.mp4','-i','/tmp/v4/audio.wav','-vf','ass=/tmp/v4/subs.ass','-c:v','libx264','-preset','medium','-crf','25','-maxrate','4M','-bufsize','8M','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',OUT],check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/v4/video.mp4','-i','/tmp/v4/audio.wav','-c:v','libx264','-preset','medium','-crf','25','-maxrate','4M','-bufsize','8M','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',OUT],check=True)
 print('done')
