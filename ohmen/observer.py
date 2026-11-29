@@ -35,6 +35,9 @@ class Config:
     cth_j_per_k: float = 3000.0 # pack datasheet: heat capacity
     eta_alert_s: float = 900.0  # alert if cut-off is < 15 min away
     min_excitation_a: float = 3.0
+    max_err_v: float = 8.0      # reject a sample whose prediction error is absurd (sensor glitch)
+    max_gap_s: float = 5.0      # a longer gap in the stream breaks the regression chain
+    p_cap: float = 1e4          # covariance blow-up guard
 
 
 @dataclass
@@ -50,6 +53,7 @@ class VehicleState:
     i2_ewma: float = 0.0
     status: str = "LEARNING"
     resid_ewma: float = 0.0
+    ts_prev: float | None = None
 
 
 class Observer:
@@ -57,25 +61,33 @@ class Observer:
         self.cfg = cfg or Config()
         self.v: dict[str, VehicleState] = {}
 
-    def update(self, vid: str, v: float, i: float, temp: float, soc: float, dt: float = 1.0) -> dict:
+    def update(self, vid: str, v: float, i: float, temp: float, soc: float | None,
+               ts: float | None = None, ocv_v: float | None = None) -> dict:
+        """One BMS frame. soc=None with ocv_v=<constant> runs without an OCV curve:
+        the bias term then absorbs the (slowly drifting) open-circuit voltage."""
         cfg = self.cfg
         s = self.v.setdefault(vid, VehicleState())
-        e = ocv(soc) - v
+        e = (ocv_v if ocv_v is not None else ocv(soc)) - v
         out = {"vid": vid}
+        if ts is not None and s.ts_prev is not None and ts - s.ts_prev > cfg.max_gap_s:
+            s.e_prev = None                      # stream gap: restart the chain, keep the fit
+        s.ts_prev = ts
         if s.e_prev is not None:
             phi = [s.e_prev, i, s.i_prev, 1.0]
             th = s.theta
             pred = sum(p * t for p, t in zip(phi, th))
             err = e - pred
             # only adapt when the current actually excites the dynamics
-            if abs(i) + abs(s.i_prev) > cfg.min_excitation_a:
+            if abs(i) + abs(s.i_prev) > cfg.min_excitation_a and abs(err) < cfg.max_err_v:
                 P = s.P
                 Pphi = [sum(P[r][c] * phi[c] for c in range(NP)) for r in range(NP)]
                 denom = cfg.lam + sum(phi[r] * Pphi[r] for r in range(NP))
                 k = [x / denom for x in Pphi]
                 s.theta = [th[r] + k[r] * err for r in range(NP)]
                 s.P = [[(P[r][c] - k[r] * Pphi[c]) / cfg.lam for c in range(NP)] for r in range(NP)]
-            s.resid_ewma = 0.98 * s.resid_ewma + 0.02 * abs(err)
+                if sum(s.P[r][r] for r in range(NP)) > cfg.p_cap:
+                    s.P = [[(100.0 if r == c else 0.0) for c in range(NP)] for r in range(NP)]
+            s.resid_ewma = 0.98 * s.resid_ewma + 0.02 * min(abs(err), cfg.max_err_v)
             s.n += 1
         s.e_prev, s.i_prev = e, i
 
