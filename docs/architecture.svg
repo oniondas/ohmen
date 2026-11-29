@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14">
+  <rect width="1200" height="560" fill="#f3f0e8"/>
+  <text x="40" y="44" font-size="22" font-weight="600" fill="#1c1b19">OHMEN · architecture</text>
+  <text x="40" y="68" fill="#6f6a60">everything inside the dashed box runs on Condense (team workspace, shared Kafka, prefix voltstream.*)</text>
+  <rect x="30" y="90" width="1140" height="330" rx="8" fill="none" stroke="#1c1b19" stroke-dasharray="6 5"/>
+  <text x="44" y="112" fill="#6f6a60">CONDENSE</text>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c1b19"/></marker></defs>
+  <g fill="#fbfaf6" stroke="#1c1b19">
+    <rect x="50" y="160" width="190" height="86" rx="4"/>
+    <rect x="300" y="170" width="190" height="66" rx="4" fill="#fff"/>
+    <rect x="550" y="150" width="230" height="106" rx="4"/>
+    <rect x="850" y="130" width="290" height="50" rx="4" fill="#fff"/>
+    <rect x="850" y="196" width="290" height="50" rx="4" fill="#fff"/>
+    <rect x="850" y="262" width="290" height="50" rx="4" fill="#fff"/>
+    <rect x="550" y="300" width="230" height="86" rx="4"/>
+    <rect x="850" y="340" width="290" height="50" rx="4" fill="#fff"/>
+    <rect x="300" y="300" width="190" height="66" rx="4" fill="#fff"/>
+  </g>
+  <g fill="#1c1b19">
+    <text x="64" y="186" font-weight="600">ohmen-pulse</text>
+    <text x="64" y="206" fill="#6f6a60">input connector</text>
+    <text x="64" y="226" fill="#6f6a60">8 sim e-scooters</text>
+    <text x="314" y="198">.telemetry</text>
+    <text x="314" y="220" fill="#6f6a60">BMS frames, 1 Hz</text>
+    <text x="564" y="176" font-weight="600">ohmen-core</text>
+    <text x="564" y="196" fill="#6f6a60">custom transform</text>
+    <text x="564" y="216" fill="#6f6a60">RLS 1-RC Thevenin fit</text>
+    <text x="564" y="236" fill="#6f6a60">thermal ETA · 36 µs/msg</text>
+    <text x="864" y="160">.health   R0, ratio, ETA</text>
+    <text x="864" y="226">.alerts   EN/HI driver text</text>
+    <text x="864" y="292">.metrics  µs/msg, ₹/vehicle-day</text>
+    <text x="564" y="326" font-weight="600">Alert Utility</text>
+    <text x="564" y="346" fill="#6f6a60">Condense prebuilt</text>
+    <text x="564" y="366" fill="#6f6a60">pack_t ≥ 55 (the old way)</text>
+    <text x="864" y="370">.baseline threshold alarms</text>
+    <text x="314" y="328">.control</text>
+    <text x="314" y="350" fill="#6f6a60">fault injection</text>
+  </g>
+  <g stroke="#1c1b19" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M240 203 H298"/>
+    <path d="M490 203 H548"/>
+    <path d="M780 180 C815 180 815 155 848 155"/>
+    <path d="M780 221 H848"/>
+    <path d="M780 230 C815 230 815 287 848 287"/>
+    <path d="M395 236 V270 H665 V298"/>
+    <path d="M780 343 C815 343 815 365 848 365"/>
+    <path d="M300 333 H145 V248"/>
+  </g>
+  <g fill="#fbfaf6" stroke="#1c1b19">
+    <rect x="850" y="460" width="290" height="70" rx="4"/>
+    <rect x="300" y="460" width="190" height="70" rx="4"/>
+  </g>
+  <text x="864" y="488" font-weight="600" fill="#1c1b19">ohmen-dash</text>
+  <text x="864" y="510" fill="#6f6a60">fleet console (SSE), any host</text>
+  <text x="314" y="488" font-weight="600" fill="#1c1b19">fleet ops / driver</text>
+  <text x="314" y="510" fill="#6f6a60">sees warning + ETA</text>
+  <g stroke="#1c1b19" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M995 420 V458"/>
+    <path d="M848 495 H492"/>
+    <path d="M395 458 V368"/>
+  </g>
+  <text x="985" y="444" text-anchor="end" fill="#6f6a60">consumes health, alerts, baseline</text>
+  <text x="404" y="444" fill="#6f6a60">"inject fault" button</text>
+</svg>

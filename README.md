@@ -1,0 +1,106 @@
+# Ohmen
+
+**Sees a battery's death coming.** A real-time EV pack health pipeline on [Condense](https://www.condense.io), built for Configure 2026 (team VoltStream, CFG-WVMG).
+
+![console](docs/console.png)
+
+## The problem
+
+Delivery e-scooter fleets in Indian cities run packs hard in 35°C+ heat. A loosening busbar or a degrading cell interconnect adds resistance, and the extra resistance turns into heat. Today the BMS notices only when the pack crosses a temperature limit (say 55°C). By then the scooter is stranded mid-delivery, or worse, the pack is on its way to a thermal event.
+
+**User:** the fleet operations desk, and the rider who gets the warning.
+**Why real time:** the useful window is minutes. A nightly batch report finds the fault after the damage is done.
+
+## What Ohmen does
+
+Ohmen fits a small physics model of every pack, live, inside the stream:
+
+1. **In-stream model fit.** A recursive least squares fit of a 1-RC Thevenin equivalent circuit runs on every BMS frame (pack V, I, T, SoC at 1 Hz). It tracks the pack's ohmic resistance R0, polarisation resistance R1 and time constant τ.
+2. **Each pack against its own normal.** R0 is normalised to 25°C, so a warm pack isn't mistaken for a healthy one. Each vehicle learns its own baseline in its first ~5 minutes, so fleet-wide spread in cell ageing doesn't cause false alarms.
+3. **Thermal forecast.** Combined with the pack's thermal datasheet values, the fitted R0 and the recent current load predict where the temperature is heading, and **how many minutes remain before the 55°C cut-off**.
+4. **Driver alert.** When the status changes (OK → WATCH → ALERT), Ohmen sends the rider a fixed English or Hindi message built from a template.
+
+The demo races Ohmen against the plain rule (`pack_t ≥ 55`), which runs as Condense's own prebuilt Alert Utility on the same topic. On the offline bench (`python tests/bench.py`: 20 faulty and 20 healthy simulated packs, 50 sim minutes each), Ohmen warned on **all 20 faulty packs, 1.6 to 2.8 minutes after the fault started**. That was a **median of 7.4 minutes before the 55°C alarm** (2.2 minutes at worst). It raised **0 false alarms** on the 20 healthy packs. Three faulty packs never reached 55°C at all, so the threshold never fired for them, while Ohmen still flagged them.
+
+**Cost per use:** about 36 µs of CPU per message and **0 LLM calls**. That works out to roughly **₹3.5 per 1,000 vehicles per day**, assuming ₹4 per vCPU-hour. The console shows this figure live, measured inside the transform.
+
+## How Condense is used
+
+| Condense piece | Ohmen component | Topic(s) |
+|---|---|---|
+| Custom **input connector** (Applications, built from this repo) | `ohmen-pulse`: fleet simulator, 8 e-scooters, CAN/BMS-style frames | → `voltstream.telemetry`, `voltstream.truth`; ← `voltstream.control` |
+| Custom **transform** (Applications, built from this repo) | `ohmen-core`: RLS model fit, baseline, thermal ETA, alerts | `voltstream.telemetry` → `voltstream.health`, `voltstream.alerts`, `voltstream.metrics` |
+| Prebuilt **Alert Utility** | the old way: `pack_t ≥ 55` | `voltstream.telemetry` → `voltstream.baseline` |
+| Managed Kafka (shared cluster, team prefix ACL) | all topics above | |
+| Pipeline canvas | auto-drawn from matching topics | |
+
+The console (`ohmen-dash`) only reads the output topics and writes sandbox commands to `.control`. Per the rules, it can run anywhere.
+
+![architecture](docs/architecture.png)
+
+## Run it on Condense
+
+One Docker image serves every app. `OHMEN_ROLE` picks which one runs.
+
+1. In the Kafka portal, create the topics `voltstream.telemetry`, `.truth`, `.control`, `.health`, `.alerts`, `.metrics` and `.baseline`. The apps also try to create them on start.
+2. Go to **Applications → Create Application**, choose this repo and `main`, and name it `ohmen-pulse`. Publish it as an **Input Connector**. Then build and publish.
+3. Do the same for `ohmen-core`, published as a **Transform**.
+4. **Connectors → Custom → ohmen-pulse**, with ENVs `OHMEN_ROLE=pulse`, `OHMEN_PREFIX=voltstream`, `OHMEN_SIM_SPEED=5` and the Kafka ENVs below. Deploy.
+5. **Pipeline → Add Transform → Custom → ohmen-core**, with ENVs `OHMEN_ROLE=core`, `OHMEN_PREFIX=voltstream` and the Kafka ENVs. Deploy.
+6. **Pipeline → Add Transform → Prebuilt → Alert Utility**, with input `voltstream.telemetry`, condition `pack_t >= 55` and output `voltstream.baseline`.
+7. Run the console anywhere: `OHMEN_ROLE=dash python -m ohmen`, with the Kafka ENVs set.
+
+### Configuration (no secret values here)
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `OHMEN_ROLE` | `pulse`, `core`, `baseline` or `dash` | `core` |
+| `OHMEN_PREFIX` | team topic prefix | `ohmen` |
+| `OHMEN_TOPIC_<KIND>` | override any topic name | `<prefix>.<kind>` |
+| `KAFKA_BOOTSTRAP_SERVERS` | broker list | `localhost:9092` |
+| `KAFKA_SASL_USERNAME` / `KAFKA_SASL_PASSWORD` | Kafka portal credentials (set as masked ENVs) | none |
+| `KAFKA_SECURITY_PROTOCOL` / `KAFKA_SASL_MECHANISM` | broker auth | `SASL_SSL` / `SCRAM-SHA-512` when credentials are set |
+| `OHMEN_VEHICLES` | simulated fleet size | `8` |
+| `OHMEN_SIM_SPEED` | simulated seconds per real second | `1` |
+| `OHMEN_AUTO_FAULT` | scripted fault, e.g. `WB07-E103@360` (sim seconds) | none |
+| `OHMEN_T_LIMIT` / `OHMEN_T_AMBIENT` | cut-off and ambient, °C | `55` / `34` |
+| `PORT` | console port | `8080` |
+
+## Reproduce the demo on a laptop
+
+```bash
+pip install -r requirements.txt
+# any Kafka on localhost:9092, e.g. the Apache Kafka 3.8 tarball in KRaft mode
+export OHMEN_PREFIX=voltstream
+python -m ohmen dash &        # http://localhost:8080
+python -m ohmen core &
+python -m ohmen baseline &    # stands in for the Condense Alert Utility
+OHMEN_SIM_SPEED=10 OHMEN_AUTO_FAULT="WB07-E103@360" python -m ohmen pulse
+python tests/test_observer.py
+```
+
+At any time, click **Inject loose busbar** in the console to fault the focused scooter.
+
+## The data generator
+
+`ohmen/physics.py` holds the simulator's ground truth. It models a 14S NMC 30 Ah pack as a 1-RC Thevenin circuit, with temperature-dependent R0, a lumped thermal model (3000 J/K, 5 W/K, 34°C ambient) and a stop-and-go delivery drive cycle with regen. Sensor noise is added at the BMS level (20 mV, 0.2 A, 0.1°C). The fault is a resistance that ramps up by 160 mΩ over 4 minutes. The true resistance is published on `.truth` only so the console can show how close the estimate is. The model never reads it.
+
+## Limitations (honest)
+
+- **All data is simulated.** No real vehicle data was available. The simulator and the observer share the same model structure, which flatters the fit. The next step is replaying a public cell-cycling dataset through the same pipeline.
+- Thermal parameters (`h`, `Cth`) and ambient temperature are fleet config, not learned per pack.
+- Pack-level only. A per-cell version would localise the weak cell or joint.
+- 1 Hz telemetry. Faster sampling would let the fit separate R0 from R1 better.
+- The baseline is learned once per pack per session. A real deployment would store it per pack ID.
+
+## Declarations
+
+- **Built during the window:** all backend and pipeline code was written on 28 and 29 Nov 2026. No prebuilt backend was used.
+- **Reused code and assets:** none from earlier projects. Libraries: `confluent-kafka` (Apache-2.0). Fonts: IBM Plex Sans and IBM Plex Mono via Google Fonts (SIL OFL). Base image: `python:3.12-slim`.
+- **AI tools:** Claude (Anthropic) was used as a coding, design and writing assistant. It drafted the simulator, observer, console, tests, diagram and this README. The author reviewed the design, and every number in this README is checked by `tests/test_observer.py` and `tests/bench.py` (output in `docs/bench.txt`) against the simulator's hidden ground truth.
+- **Outside help:** none.
+- **Data:** synthetic only. No personal data, and no real vehicles are read or controlled.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

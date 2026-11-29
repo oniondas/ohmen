@@ -1,0 +1,4 @@
+faulty packs: 20  warned: 20  warning delay after fault start: 97-167 s
+lead over the 55C alarm: median 446 s, min 133 s, max 2194 s
+faulty packs that never reached 55C (threshold silent, Ohmen warned): 3
+healthy packs: 20  false alarms: 0

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohmen · fleet battery console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3f0e8; --card:#fbfaf6; --ink:#1c1b19; --mute:#6f6a60; --rule:#d9d3c5;
+  --ok:#3f6b4f; --watch:#b07a12; --alert:#b3432b; --truth:#8c867a; --base:#2f5d8a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+header{display:flex;align-items:flex-end;gap:28px;padding:18px 24px 14px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand b{font:600 26px/1 "IBM Plex Mono",monospace;letter-spacing:.06em}
+.brand span{color:var(--mute)}
+.kpis{display:flex;gap:26px;margin-left:auto;flex-wrap:wrap}
+.kpi small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.kpi div{font:500 18px "IBM Plex Mono",monospace}
+main{display:grid;grid-template-columns:minmax(460px,1fr) 1.9fr;gap:18px;padding:18px 24px}
+@media (max-width:960px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px}
+.card h2{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0;padding:12px 14px;border-bottom:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse}
+td,th{white-space:nowrap;padding:8px 10px;text-align:right;border-bottom:1px solid #ebe6da;font-family:"IBM Plex Mono",monospace;font-size:13px}
+th{font-weight:500;color:var(--mute);font-size:11px}
+td:first-child,th:first-child{text-align:left}
+tr{cursor:pointer}
+tr.sel{background:#efe9db}
+.pill{display:inline-block;min-width:74px;text-align:center;padding:2px 8px;border-radius:3px;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.06em;border:1px solid currentColor}
+.OK{color:var(--ok)} .WATCH{color:var(--watch)} .ALERT{color:var(--alert);background:#f6e3dd} .LEARNING{color:var(--mute)}
+.focus-head{display:flex;gap:28px;align-items:flex-end;padding:14px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.focus-head .vid{font:600 22px "IBM Plex Mono",monospace}
+.lead{margin-left:auto;text-align:right}
+.lead small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.lead div{font:600 30px "IBM Plex Mono",monospace;color:var(--ink)}
+canvas{display:block;width:100%;height:210px}
+.legend{display:flex;gap:16px;padding:6px 14px 0;color:var(--mute);font-size:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+.controls{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--rule);align-items:center;flex-wrap:wrap}
+button{font:500 13px "IBM Plex Mono",monospace;background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:8px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.note{color:var(--mute);font-size:12px}
+.log{max-height:260px;overflow:auto}
+.ev{display:grid;grid-template-columns:86px 104px 1fr;gap:10px;padding:9px 14px;border-bottom:1px solid #ebe6da;align-items:start}
+.ev .t{color:var(--mute);font:12px "IBM Plex Mono",monospace}
+.ev p{margin:0}
+.ev p.hi{color:var(--mute)}
+.span2{grid-column:1/-1}
+.pipe{display:flex;gap:6px 0;align-items:center;padding:12px 14px;flex-wrap:wrap;font:12px "IBM Plex Mono",monospace;border-top:1px solid var(--rule)}
+.pipe .n{border:1px solid var(--ink);padding:6px 10px;border-radius:3px;background:#fff}
+.pipe .a{padding:0 8px;color:var(--mute)}
+.pipe .r{color:var(--mute);margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>OHMEN</b><span>sees a battery's death coming</span></div>
+  <div class="kpis">
+    <div class="kpi"><small>stream</small><div id="k-rate">–</div></div>
+    <div class="kpi"><small>model cost</small><div id="k-us">–</div></div>
+    <div class="kpi"><small>₹ / 1,000 vehicles / day</small><div id="k-rs">–</div></div>
+    <div class="kpi"><small>LLM calls</small><div id="k-llm">0</div></div>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>Fleet · simulated delivery e-scooters, Howrah</h2>
+    <table>
+      <thead><tr><th>vehicle</th><th>status</th><th>R0 @25°C</th><th>vs normal</th><th>pack °C</th><th>to 55°C</th></tr></thead>
+      <tbody id="fleet"></tbody>
+    </table>
+    <div class="pipe" id="pipe"></div>
+  </section>
+  <section class="card">
+    <div class="focus-head">
+      <div><div class="note">focused vehicle</div><div class="vid" id="f-vid">–</div></div>
+      <div><div class="note">status</div><div id="f-status"><span class="pill LEARNING">LEARNING</span></div></div>
+      <div><div class="note">fitted R0 · R1 · τ</div><div class="mono" id="f-fit">–</div></div>
+      <div class="lead"><small>Ohmen warned before the 55°C alarm by</small><div id="f-lead">–</div></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>R0 estimated in-stream (mΩ, @25°C)</span><span><i style="background:var(--truth)"></i>simulator ground truth (hidden from the model)</span><span><i style="background:var(--base)"></i>this pack's learned normal</span></div>
+    <canvas id="c-r"></canvas>
+    <div class="legend"><span><i style="background:var(--ink)"></i>pack temperature °C</span><span><i style="background:var(--alert)"></i>55°C threshold alarm</span><span><i style="background:var(--watch)"></i>Ohmen forecast of steady temperature</span></div>
+    <canvas id="c-t"></canvas>
+    <div class="controls">
+      <button id="b-fault">Inject loose busbar on <span id="b-vid">–</span></button>
+      <button class="ghost" id="b-clear">Clear faults</button>
+      <span class="note">Sandbox only: writes to the simulator's control topic. No real vehicle is touched.</span>
+    </div>
+  </section>
+  <section class="card span2">
+    <h2>Driver alerts · deterministic templates, ₹0 each</h2>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const hist = {};            // vid -> [{ts,r,b,tr,t,tss}]
+let focus = null, last = null, autoFocused = false;
+const fmtEta = s => s == null ? "–" : s <= 0 ? "now" : s < 60 ? `${s}s` : `${Math.floor(s/60)}m ${String(s%60).padStart(2,"0")}s`;
+const clock = ts => ts ? new Date(ts).toLocaleTimeString("en-GB",{hour12:false}) : "";
+
+function push(vid, v){
+  const h = hist[vid] ||= [];
+  const hl = v.health, te = v.telemetry; if(!hl || !te) return;
+  if(h.length && h[h.length-1].ts >= hl.ts) return;
+  h.push({ts:hl.ts, r:hl.r0_25_mohm, b:hl.baseline_mohm, tr:v.truth?.r0_true_25_mohm, t:te.pack_t, tss:hl.t_ss_c});
+  if(h.length > 1500) h.shift();
+}
+
+function firstEvent(list, vid, pred){ return list.find(a => a.vid === vid && pred(a)); }
+
+function draw(canvas, series, opts){
+  const dpr = devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  canvas.width = W*dpr; canvas.height = H*dpr;
+  const g = canvas.getContext("2d"); g.scale(dpr,dpr); g.clearRect(0,0,W,H);
+  const pts = series.data; if(pts.length < 2) return;
+  const L=48,R=12,T=10,B=22, x0=pts[0].ts, x1=pts[pts.length-1].ts;
+  let lo=Infinity, hi=-Infinity;
+  for(const p of pts) for(const k of opts.keys){ const y=p[k]; if(y!=null){lo=Math.min(lo,y);hi=Math.max(hi,y);} }
+  for(const y of (opts.hlines||[])){ lo=Math.min(lo,y.v); hi=Math.max(hi,y.v); }
+  const pad=(hi-lo)*0.12||1; lo-=pad; hi+=pad;
+  const X=t=>L+(t-x0)/(x1-x0||1)*(W-L-R), Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  g.font="11px 'IBM Plex Mono', monospace"; g.fillStyle="#6f6a60"; g.strokeStyle="#ebe6da"; g.lineWidth=1;
+  for(let i=0;i<=4;i++){ const v=lo+(hi-lo)*i/4, y=Y(v); g.beginPath(); g.moveTo(L,y); g.lineTo(W-R,y); g.stroke(); g.fillText(v.toFixed(opts.dp??0),4,y+4); }
+  g.fillText(`${Math.round((x1-x0)/60000)} min of sim time`, W-R-130, H-6);
+  for(const hl of (opts.hlines||[])){ g.strokeStyle=hl.c; g.setLineDash([4,4]); g.beginPath(); g.moveTo(L,Y(hl.v)); g.lineTo(W-R,Y(hl.v)); g.stroke(); g.setLineDash([]); }
+  opts.keys.forEach((k,i)=>{
+    g.strokeStyle=opts.colors[i]; g.lineWidth=opts.widths?.[i]??1.6; g.setLineDash(opts.dash?.[i]||[]);
+    g.beginPath(); let on=false;
+    for(const p of pts){ if(p[k]==null){on=false;continue;} const x=X(p.ts),y=Y(p[k]); on?g.lineTo(x,y):g.moveTo(x,y); on=true; }
+    g.stroke(); g.setLineDash([]);
+  });
+  for(const m of (opts.marks||[])){
+    if(!m.ts || m.ts<x0) continue; const x=X(m.ts);
+    g.strokeStyle=m.c; g.lineWidth=1.5; g.beginPath(); g.moveTo(x,T); g.lineTo(x,H-B); g.stroke();
+    g.fillStyle=m.c; g.font="600 11px 'IBM Plex Mono', monospace"; g.fillText(m.label, Math.min(x+4, W-R-110), T+12+(m.row||0)*14);
+  }
+}
+
+function render(s){
+  last = s;
+  const vids = Object.keys(s.vehicles).sort();
+  vids.forEach(v => push(v, s.vehicles[v]));
+  if(!focus && vids.length) focus = vids[0];
+  // auto-follow the first alerting vehicle once, so the demo needs no clicks
+  const hot = vids.find(v => s.vehicles[v].health?.status === "ALERT");
+  if(hot && !autoFocused){ focus = hot; autoFocused = true; }
+
+  const rows = vids.map(v => {
+    const h = s.vehicles[v].health || {}, t = s.vehicles[v].telemetry || {};
+    const st = h.status || "LEARNING";
+    return `<tr data-v="${v}" class="${v===focus?"sel":""}"><td>${v}</td><td><span class="pill ${st}">${st}</span></td>
+      <td>${h.r0_25_mohm?.toFixed(1) ?? "–"}</td><td>${h.ratio ? "×"+h.ratio.toFixed(2) : "–"}</td>
+      <td>${t.pack_t?.toFixed(1) ?? "–"}</td><td>${fmtEta(h.eta_cutoff_s)}</td></tr>`;
+  }).join("");
+  $("fleet").innerHTML = rows;
+  for(const tr of $("fleet").querySelectorAll("tr")) tr.onclick = () => { focus = tr.dataset.v; render(last); };
+
+  const r = s.rates || {}, m = s.metrics || {};
+  $("k-rate").textContent = `${r.telemetry ?? 0} msg/s`;
+  $("k-us").textContent = m.us_per_msg != null ? `${m.us_per_msg} µs/msg` : "–";
+  $("k-rs").textContent = m.rs_per_1000_vehicle_day != null ? `₹${m.rs_per_1000_vehicle_day}` : "–";
+  $("k-llm").textContent = m.llm_calls ?? 0;
+  const tp = s.topics || {};
+  $("pipe").innerHTML = [
+    ["ohmen-pulse","input connector"],[tp.telemetry,"topic"],["ohmen-core","custom transform"],[tp.health+" · "+tp.alerts,"topics"],["ohmen-dash","app"]
+  ].map(([n,r],i)=>`${i?'<span class="a">→</span>':''}<span class="n">${n||"–"}</span><span class="r">${r}</span>`).join("") +
+  `<span class="a" style="margin-left:14px">‖</span><span class="n">Alert Utility</span><span class="r">prebuilt, pack_t ≥ 55 → ${tp.baseline||"–"}</span>`;
+
+  if(focus){
+    const v = s.vehicles[focus] || {}, h = v.health || {}, data = hist[focus] || [];
+    $("f-vid").textContent = focus; $("b-vid").textContent = focus;
+    $("f-status").innerHTML = `<span class="pill ${h.status||"LEARNING"}">${h.status||"LEARNING"}</span>`;
+    $("f-fit").textContent = h.r0_mohm ? `${h.r0_mohm} mΩ · ${h.r1_mohm} mΩ · ${h.tau_s} s` : "–";
+    const ohm = firstEvent(s.alerts, focus, a => a.level === "WATCH" || a.level === "ALERT");
+    const thr = firstEvent(s.baseline, focus, () => true);
+    let lead = "–";
+    if(ohm && thr) lead = fmtEta(Math.round((thr.ts - ohm.ts)/1000));
+    else if(ohm && data.length) lead = `${fmtEta(Math.round((data[data.length-1].ts - ohm.ts)/1000))} and counting`;
+    $("f-lead").textContent = lead;
+    const marks = [];
+    if(ohm) marks.push({ts:ohm.ts, c:"#b07a12", label:"Ohmen warns", row:0});
+    if(thr) marks.push({ts:thr.ts, c:"#b3432b", label:"55°C alarm", row:1});
+    draw($("c-r"), {data}, {keys:["tr","b","r"], colors:["#8c867a","#2f5d8a","#1c1b19"], dash:[[5,4],[2,3],[]], widths:[1.4,1.4,2], marks, dp:0});
+    draw($("c-t"), {data}, {keys:["tss","t"], colors:["#b07a12","#1c1b19"], dash:[[5,4],[]], widths:[1.4,2], hlines:[{v:55,c:"#b3432b"}], marks, dp:0});
+  }
+
+  const evs = [...s.alerts.map(a=>({...a,kind:"ohmen"})), ...s.baseline.map(b=>({...b,kind:"thr"}))].sort((a,b)=>b.ts-a.ts).slice(0,30);
+  $("log").innerHTML = evs.map(e => e.kind === "thr"
+    ? `<div class="ev"><span class="t">${clock(e.ts)}</span><span><span class="pill ALERT">55°C</span></span><p><b>${e.vid}</b> threshold alarm: pack at ${e.pack_t}°C. This is where a plain BMS rule first notices.</p></div>`
+    : `<div class="ev"><span class="t">${clock(e.ts)}</span><span><span class="pill ${e.level}">${e.level}</span></span><div><p>${e.text?.en || `${e.vid} back to normal.`}</p>${e.text?.hi ? `<p class="hi">${e.text.hi}</p>` : ""}</div></div>`
+  ).join("") || `<div class="ev"><span class="t"></span><span></span><p class="note">No alerts yet. Every pack first learns its own normal resistance (about 5 sim minutes).</p></div>`;
+}
+
+fetch("history").then(r=>r.json()).then(H=>{
+  for(const [vid,rows] of Object.entries(H)) hist[vid] = rows.map(([ts,r,b,tr,t,tss])=>({ts,r,b,tr,t,tss}));
+}).catch(()=>{}).finally(()=>{
+  const es = new EventSource("events");
+  es.onmessage = e => render(JSON.parse(e.data));
+});
+const ctl = body => fetch("api/control", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+$("b-fault").onclick = () => focus && ctl({cmd:"fault", vid:focus});
+$("b-clear").onclick = () => ctl({cmd:"clear"});
+addEventListener("resize", () => last && render(last));
+</script>
+</body>
+</html>
