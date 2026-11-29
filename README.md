@@ -1,5 +1,7 @@
 # Ohmen
 
+**Demo video (4:21):** [docs/Ohmen_demo.mp4](docs/Ohmen_demo.mp4)
+
 **Sees a battery's death coming.** A real-time EV pack health pipeline on [Condense](https://www.condense.io), built for Configure 2026 (team VoltStream, CFG-WVMG).
 
 ![console](docs/console.png)
