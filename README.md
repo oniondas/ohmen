@@ -6,14 +6,52 @@
 
 **Payoff:** about ₹3.5 of compute per 1,000 vehicles per day, which is ≈ ₹0.11 per scooter per month, with 0 AI model calls. That is a tiny fraction of the cost of one stranded delivery or one pack replacement.
 
-| Watch this | Link |
+**Watch the demo (2:14):** [docs/Ohmen_demo.mp4](docs/Ohmen_demo.mp4). The unlisted YouTube link is in the submission form.
+
+| More to watch and read | Link |
 |---|---|
-| Demo video (2:14, animated explainer) | [docs/Ohmen_demo.mp4](docs/Ohmen_demo.mp4) |
 | Recorded console replay: the live race on the stream (2:52, no audio) | [docs/ohmen_console_race.mp4](docs/ohmen_console_race.mp4) |
 | Real-data check on NASA cells | [docs/REAL_DATA.md](docs/REAL_DATA.md) |
-| Architecture | [docs/architecture.png](docs/architecture.png) |
+| Benchmark output | [docs/bench.txt](docs/bench.txt) |
+
+## At a glance
+
+```mermaid
+flowchart LR
+    P["ohmen-pulse<br/>input connector<br/>fleet BMS frames, 1 Hz"] --> T(["voltstream_.telemetry"])
+    T --> C["ohmen-core<br/>custom transform<br/>live circuit model per pack"]
+    T --> B["ohmen-threshold<br/>custom transform<br/>plain 55°C rule"]
+    C --> H(["voltstream_.health"])
+    C --> A(["voltstream_.alerts<br/>rider message, EN + HI"])
+    C --> M(["voltstream_.metrics"])
+    B --> BL(["voltstream_.baseline"])
+    H --> D["console<br/>the race, side by side"]
+    A --> D
+    BL --> D
+```
+
+Both judges read the same topic. Ohmen warns on rising resistance; the plain rule waits for 55°C.
+
+| Result | Value | Where it comes from |
+|---|---|---|
+| Lead over the 55°C alarm, recorded race | **17 min 59 s** | [console replay](docs/ohmen_console_race.mp4) |
+| Faulty packs caught | **20 of 20** | `python tests/bench.py`, [docs/bench.txt](docs/bench.txt) |
+| Median lead over the 55°C alarm | **7.4 min** | same bench |
+| False alarms on 20 healthy packs | **0** | same bench |
+| Tracking of the lab resistance read, NASA cells | **r = 0.93 to 0.98** | [docs/REAL_DATA.md](docs/REAL_DATA.md) |
+| Compute cost | **≈ ₹3.5 per 1,000 vehicles per day** | measured in the transform |
+
+**Architecture on Condense**
+
+![architecture](docs/architecture.png)
+
+**The console during the race**
 
 ![console](docs/console.png)
+
+**Real data: Ohmen's in-stream resistance against NASA lab measurements**
+
+![NASA replay](docs/nasa_replay.png)
 
 ## The problem
 
@@ -39,25 +77,23 @@ The demo races Ohmen against the plain rule (`pack_t ≥ 55`), which runs as a s
 
 | Condense piece | Ohmen component | Topic(s) |
 |---|---|---|
-| Custom **input connector** (Applications, built from this repo) | `ohmen-pulse`: fleet simulator, 8 e-scooters, CAN/BMS-style frames | → `voltstream.telemetry`, `voltstream.truth`; ← `voltstream.control` |
-| Custom **transform** (Applications, built from this repo) | `ohmen-core`: RLS model fit, baseline, thermal ETA, alerts | `voltstream.telemetry` → `voltstream.health`, `voltstream.alerts`, `voltstream.metrics` |
+| Custom **input connector** (Applications, built from this repo) | `ohmen-pulse`: fleet simulator, 8 e-scooters, CAN/BMS-style frames | → `voltstream_.telemetry`, `voltstream_.truth`; ← `voltstream_.control` |
+| Custom **transform** (Applications, built from this repo) | `ohmen-core`: RLS model fit, baseline, thermal ETA, alerts | `voltstream_.telemetry` → `voltstream_.health`, `voltstream_.alerts`, `voltstream_.metrics` |
 | Custom **transform** `ohmen-threshold` (same image, `OHMEN_ROLE=baseline`) | the old way: `pack_t ≥ 55` | `voltstream_.telemetry` → `voltstream_.baseline` |
 | Managed Kafka (shared cluster, team prefix ACL) | all topics above | |
 | Pipeline canvas | auto-drawn from matching topics | |
 
 The console (`ohmen-dash`) only reads the output topics and writes sandbox commands to `.control`. Per the rules, it can run anywhere.
 
-![architecture](docs/architecture.png)
-
 ## Run it on Condense
 
 One Docker image serves every app. `OHMEN_ROLE` picks which one runs.
 
-1. In the Kafka portal, create the topics `voltstream.telemetry`, `.truth`, `.control`, `.health`, `.alerts`, `.metrics` and `.baseline`. The apps also try to create them on start.
+1. In the Kafka portal, create the topics `voltstream_.telemetry`, `.truth`, `.control`, `.health`, `.alerts`, `.metrics` and `.baseline`. The apps also try to create them on start.
 2. Go to **Applications → Create Application** (Python), name it `ohmen-core`, and put this repo's `Dockerfile`, `requirements.txt` and `ohmen/` in its workspace (or connect this repo). Publish it as a **Transform**. Condense's build sandbox can't reach PyPI, so the Dockerfile falls back to Debian's `python3-confluent-kafka` package.
 3. Do the same for `ohmen-pulse`, published as an **Input Connector**.
-4. **Connectors → Custom → ohmen-pulse**, with ENVs `OHMEN_ROLE=pulse`, `OHMEN_PREFIX=voltstream`, `OHMEN_SIM_SPEED=5` and the Kafka ENVs below. Deploy.
-5. **Pipeline → Add Transform → Custom → ohmen-core**, with ENVs `OHMEN_ROLE=core`, `OHMEN_PREFIX=voltstream` and the Kafka ENVs. Deploy.
+4. **Connectors → Custom → ohmen-pulse**, with ENVs `OHMEN_ROLE=pulse`, `OHMEN_PREFIX=voltstream_`, `OHMEN_SIM_SPEED=5` and the Kafka ENVs below. Deploy.
+5. **Pipeline → Add Transform → Custom → ohmen-core**, with ENVs `OHMEN_ROLE=core`, `OHMEN_PREFIX=voltstream_` and the Kafka ENVs. Deploy.
 6. **Pipeline → Add → Transform → ohmen-core** a second time, titled `ohmen-threshold`, with `OHMEN_ROLE=baseline`. It applies the plain `pack_t >= 55` rule to the same topic. (This Condense version's library has no prebuilt Alert Utility.)
 7. Run the console anywhere: `OHMEN_ROLE=dash python -m ohmen`, with the Kafka ENVs set.
 
@@ -82,7 +118,7 @@ One Docker image serves every app. `OHMEN_ROLE` picks which one runs.
 ```bash
 pip install -r requirements.txt
 # any Kafka on localhost:9092, e.g. the Apache Kafka 3.8 tarball in KRaft mode
-export OHMEN_PREFIX=voltstream
+export OHMEN_PREFIX=voltstream_
 python -m ohmen dash &        # http://localhost:8080
 python -m ohmen core &
 python -m ohmen baseline &    # the plain 55°C rule; on Condense it is the ohmen-threshold deploy
