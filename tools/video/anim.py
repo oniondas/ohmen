@@ -75,10 +75,10 @@ def s_hook2(ctx,p,t,d):
 def s_problem3d(ctx,p,t,d):
     text(ctx,'Inside the pack',120,130,30,B.MUT,eo(seg(p,0.06,0.14)))
     yaw=-0.75+0.9*eio(seg(p,0,1)); pitch=-0.42-0.05*math.sin(t*0.7)
-    heat=eio(seg(p,0.28,0.8))
-    hp=pack3d(ctx,W/2-40,400,yaw,pitch,heat,t,seg(p,0.04,0.27),scale=1.12)
+    heat=eio(seg(p,0.15,0.6))
+    hp=pack3d(ctx,W/2-40,400,yaw,pitch,heat,t,seg(p,0.02,0.12),scale=1.12)
     if heat>0.05:
-        a=eo(seg(p,0.3,0.38)); text(ctx,'Loose busbar',hp[0]+90,hp[1]-158,28,B.INK,a,bold=True)
+        a=eo(seg(p,0.17,0.21)); text(ctx,'Loose busbar',hp[0]+90,hp[1]-158,28,B.INK,a,bold=True)
         text(ctx,f'+{int(160*heat)} mΩ',hp[0]+90,hp[1]-104,52,B.RED,a,black=True,mono=True)
         line(ctx,[(hp[0]+8,hp[1]-12),(hp[0]+80,hp[1]-96)],B.INK,1.5,0.6*a)
     cx,cy,cw2,ch=170,640,1000,150
@@ -124,13 +124,26 @@ def s_bench3d(ctx,p,t,d):
     a=eo(seg(p,0.76,0.82)); text(ctx,'0',1180,270,130,B.RED,a,black=True,mono=True); text(ctx,'false alarms',1184,312,26,B.MUT,a)
 NEXT=[('01','Pilot on real fleet BMS data'),('02','Per-cell models, not only per-pack'),('03','Service line tested on unseen cells'),('04','Alerts pushed to the rider app')]
 def s_next(ctx,p,t,d):
-    text(ctx,'What comes next',120,170,30,B.MUT,eo(seg(t,0.8,1.1)))
+    text(ctx,'What comes next',120,170,30,B.MUT,eo(seg(t,0.4,0.6)))
     for i,(n,l) in enumerate(NEXT):
-        t0=1.0+i*1.0; r=eo((t-t0)/0.3)
+        t0=0.6+i*0.5; r=eo((t-t0)/0.2)
         if t<t0: continue
         y=320+i*120
         ctx.save(); ctx.new_path(); ctx.rectangle(0,y-80,W,100); ctx.clip()
         text(ctx,n,120,y+70*(1-r),60,B.RED,1,black=True,mono=True); text(ctx,l,230,y+70*(1-r),60,B.INK,1,black=True); ctx.restore()
+
+COLD=[('18 min','earlier than the 55°C alarm',0),('20/20','hidden faults caught',1),('0','false alarms',2),('11.4M','real NASA lab readings',0),('r = 0.95','against the lab measurement',1),('₹0.11','per scooter, per month',2)]
+def s_cold(ctx,p,t,d):
+    i=int(t/0.5)
+    if i<len(COLD):
+        big,small,k=COLD[i]; u=eo((t-i*0.5)/0.16)
+        bg,fg,sub=[(INKC,WHITE,(0.7,0.72,0.75)),(WHITE,INKC,(0.4,0.42,0.46)),(VERM,(1,1,1),(1,0.9,0.86))][k]
+    else:
+        big,small=('Ohmen','catches a failing battery before it gets hot'); u=eo((t-len(COLD)*0.5)/0.2); bg,fg,sub=INKC,WHITE,VERM
+    ctx.set_source_rgb(*bg); ctx.paint()
+    z=1.22-0.22*u
+    ctx.save(); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-W/2,-H/2)
+    text(ctx,big,W/2,500,270,fg,1,black=True,align='c'); text(ctx,small,W/2,600,38,sub,u,bold=True,align='c'); ctx.restore()
 # ---------- palettes ----------
 WHITE=(0.972,0.972,0.968); INKC=(0.055,0.06,0.07); VERM=(0.93,0.25,0.11)
 PL=dict(BG=WHITE,INK=INKC,MUT=(0.42,0.45,0.49),DIM=(0.895,0.90,0.91),TEAL=INKC,RED=VERM,AMB=VERM)
@@ -141,18 +154,19 @@ def setpal(P):
 lines=dict(json.load(open('/tmp/vo/script.json'))); vd=B.vd
 TL=[]
 def add(fn,dd,vos,sf,word,pal,shake=()): TL.append((fn,q(dd),vos,sf,word,shake,pal))
+add(s_cold,4.5,[],[],'',PL)
 add(s_hook2,vd['01']+1.2,[('01',0.5)],[],'',PL,('hookalarm',))
-add(s_problem3d,vd['02']+1.5,[('02',1.0)],[],'Heat.',PD)
-add(s_idea,vd['03']+1.5,[('03',1.0)],[],'Cause.',PL)
-add(s_condense,vd['04']+1.5,[('04',1.0)],[],'In the stream.',PL)
-add(s_ui,7.5,[],[('tick',2.5),('tick',5.0)],'Live.',PD)
-race_d=q(vd['05']+vd['06']+3.0); split=(vd['05']+1.2)/race_d
-add(lambda c,p,t,d: s_race(c,p,t,d,split),race_d,[('05',1.0),('06',vd['05']+1.5)],[('ping',None)],'The race.',PL,('racealarm',))
-add(s_bench3d,vd['07']+2.0,[('07',1.0)],[],'20 of 20.',PD)
-add(s_nasa,vd['08']+1.5,[('08',1.0)],[],'Real cells.',PL)
-add(s_cost,vd['09']+1.5,[('09',1.0)],[],'₹3.5',PL)
-add(s_next,6.5,[],[],'Next.',PL)
-add(s_end,max(5.0,vd['10']+3.0),[('10',1.0)],[],'',PD)
+add(s_problem3d,vd['02']+1.0,[('02',0.6)],[],'Heat.',PD)
+add(s_idea,vd['03']+1.0,[('03',0.6)],[],'Cause.',PL)
+add(s_condense,vd['04']+1.0,[('04',0.6)],[],'In the stream.',PL)
+add(s_ui,4.5,[],[('tick',1.5),('tick',3.0)],'Live.',PD)
+race_d=q(vd['05']+vd['06']+2.4); split=(vd['05']+0.9)/race_d
+add(lambda c,p,t,d: s_race(c,p,t,d,split),race_d,[('05',0.6),('06',vd['05']+1.1)],[('ping',None)],'The race.',PL,('racealarm',))
+add(s_bench3d,vd['07']+1.5,[('07',0.6)],[],'20 of 20.',PD)
+add(s_nasa,vd['08']+1.0,[('08',0.6)],[],'Real cells.',PL)
+add(s_cost,vd['09']+1.0,[('09',0.6)],[],'₹3.5',PL)
+add(s_next,5.0,[],[],'Next.',PL)
+add(s_end,max(5.0,vd['10']+3.0),[('10',0.6)],[],'',PD)
 starts=[];T=0
 for e in TL: starts.append(T); T+=e[1]
 TOTAL=T
@@ -165,21 +179,22 @@ for (fn,dd,vos,sf,word,sh,pal),st in zip(TL,starts):
     for s_ in sh:
         te=st+dd*0.55 if s_=='hookalarm' else st+dd*(split+(1-split)*0.6)
         shakes.append(te); sfx.append(('alarm',te)); sfx.append(('impact',te))
-race_i=5
+race_i=6
 
 F0=(720,450,1.0,0.0)
-CAM={0:[F0,(740,450,1.06,-1.0),(720,450,1.03,0.8),F0],
+CAM0={0:[F0,(740,450,1.06,-1.0),(720,450,1.03,0.8),F0],
  1:[F0,(700,340,1.3,-1.5),(820,300,1.5,1.2),(760,330,1.3,-0.8),(670,690,1.3,0.8),(670,690,1.3,0),F0],
  2:[F0,(560,400,1.3,-1.0),(760,400,1.3,0.8),(720,640,1.25,0),F0],
  3:[F0,(350,330,1.5,-1.0),(700,300,1.5,0.8),(880,420,1.4,-0.8),(1050,430,1.4,0.8),F0,(720,600,1.2,0),F0],
  5:[F0,F0,(434,330,1.25,-0.8),(434,330,1.25,0.8),(434,300,1.5,-1.0),(460,300,1.6,0.6),F0,(800,450,1.15,0),(1000,520,1.35,-0.8),(1129,540,1.6,0.8),F0],
  7:[F0,(440,480,1.35,-1.0),(440,480,1.4,0.8),(1000,350,1.4,-0.6),(1000,400,1.45,0.6),F0],
  8:[F0,(720,380,1.25,-1.0),(720,520,1.25,0.8),F0]}
+CAM={k+1:v for k,v in CAM0.items()}
 def cam_at(si,lt):
     K=CAM.get(si,[F0]); b=int(lt/2.0)
     cur=K[b] if b<len(K) else F0; prev=K[b-1] if 0<b<=len(K) else F0
-    u=eio(min(1,(lt-b*2.0)/0.32))
-    return tuple(prev[i]+(cur[i]-prev[i])*u for i in range(4))
+    u=eio(min(1,(lt-b*2.0)/0.2)); h=(lt-b*2.0)/2.0
+    r_=[prev[i]+(cur[i]-prev[i])*u for i in range(4)]; r_[2]*=1+0.06*h; r_[0]+=18*h; return tuple(r_)
 CAPS=[]
 for k,at in vo_at:
     words=lines[k].split(); tot=sum(len(w)+1 for w in words); acc=0; chunk=[]
@@ -201,12 +216,12 @@ def captions(ctx,tt,c_main,c_hot):
             return
 cam_times=[st+b*2.0 for si_,st in enumerate(starts) for b in range(1,len(CAM.get(si_,[]))+1) if st+b*2.0<st+TL[si_][1]-0.5]
 if CH==0:
-    json.dump({'vo_at':vo_at,'sfx':sfx,'starts':starts,'durs':[e[1] for e in TL],'TOTAL':TOTAL,'shakes':shakes,'race_i':race_i,'race_alarm':shakes[1],'cam':cam_times},open('/tmp/v4/timeline.json','w'))
+    json.dump({'vo_at':vo_at,'sfx':sfx,'starts':starts,'durs':[e[1] for e in TL],'TOTAL':TOTAL,'shakes':shakes,'race_i':race_i,'race_alarm':shakes[1],'cam':cam_times,'catch':[starts[7]+TL[7][1]*(0.30+k*0.0145) for k in range(20)],'zap':starts[2]+TL[2][1]*0.15,'ding':starts[9]+0.5,'next':[starts[10]+0.6+i*0.5 for i in range(4)]},open('/tmp/v4/timeline.json','w'))
 def card_col(si):
     pal=TL[si][6]
     if si==race_i: return VERM,(1,1,1)
     return pal['INK'],pal['BG']
-COVER,HOLD,EXIT=0.22,0.5,0.28
+COVER,HOLD,EXIT=0.16,0.34,0.2
 FRAMES=None
 NF=int(TOTAL*FPS); a0=NF*CH//NCH; a1=NF*(CH+1)//NCH
 proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgra','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p',f'/tmp/v4/part{CH}.mp4'],stdin=subprocess.PIPE)
@@ -222,25 +237,25 @@ for f in range(a0,a1):
     ctx.set_source_rgb(*B.BG); ctx.paint()
     ctx.save(); ctx.translate(W/2+sx,H/2+sy); ctx.rotate(math.radians(rot)); ctx.scale(z,z); ctx.translate(-cx_,-cy_)
     fn(ctx,p,lt,dd); ctx.restore()
-    hot=(si==0 and lt>=dd*0.55)
+    hot=(si==1 and lt>=dd*0.55)
     if any(t0<=tt<t1+0.12 for _,t0,t1 in CAPS):
         ctx.new_path(); ctx.rectangle(0,796,W,104); ctx.set_source_rgb(*(B.RED if hot else B.BG)); ctx.fill()
     captions(ctx,tt,(1,1,1) if hot else B.INK,INKC if hot else B.RED)
-    text(ctx,'Ohmen · CFG-WVMG',W-40,52,17,B.MUT,0.9,align='r')
+    if si>0: text(ctx,'Ohmen · CFG-WVMG',W-40,52,17,B.MUT,0.9,align='r')
     # title card / wipe
-    if si+1<len(TL) and lt>dd-COVER:
+    if si>0 and si+1<len(TL) and lt>dd-COVER:
         u=eio((lt-(dd-COVER))/COVER); bc,_=card_col(si+1)
         ctx.new_path(); ctx.rectangle(W*(1-u),0,W*u+2,H); ctx.set_source_rgb(*bc); ctx.fill()
-    if si>0 and lt<HOLD+EXIT:
+    if si>1 and lt<HOLD+EXIT:
         bc,wc=card_col(si); u=eio(max(0,(lt-HOLD)/EXIT)); word=TL[si][4]
         ctx.save(); ctx.new_path(); ctx.rectangle(0,0,W*(1-u),H); ctx.clip()
         ctx.set_source_rgb(*bc); ctx.paint()
         if word:
-            r=eo(lt/0.28); font(ctx,250,black=True); e=ctx.text_extents(word); sz=250*min(1,1180/e.x_advance)
+            r=eo(lt/0.16); font(ctx,250,black=True); e=ctx.text_extents(word); sz=250*min(1,1180/e.x_advance)
             ctx.save(); ctx.new_path(); ctx.rectangle(0,H/2-sz*0.62,W,sz*0.95); ctx.clip()
             text(ctx,word,110-W*u*0.25,H/2+sz*0.28+sz*0.9*(1-r),sz,wc,1,black=True); ctx.restore()
         ctx.restore()
-    if f<FPS*0.4: ctx.set_source_rgba(*PL['BG'],1-f/(FPS*0.4)); ctx.paint()
+    pass
     if FRAMES is not None: FRAMES(f,surf)
     else: proc.stdin.write(bytes(surf.get_data()))
 proc.stdin.close(); proc.wait()

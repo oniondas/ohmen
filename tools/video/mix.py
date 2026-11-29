@@ -10,8 +10,9 @@ def tvec(d): return np.arange(int(d*SR))/SR
 def lp(x,k): return np.convolve(x,np.ones(k)/k,'same')
 ri=tl['race_i']; race_s=starts[ri]; ralarm=tl['race_alarm']; end_s=starts[-1]; hook_alarm=tl['shakes'][0]
 def section(t):
+    if t<starts[1]: return 'full'
     if t<hook_alarm: return 'intro'
-    if t<starts[2]: return 'half'
+    if t<starts[3]: return 'half'
     if race_s+1.0<=t<ralarm: return 'break'
     if t>=end_s: return 'end'
     return 'full'
@@ -60,7 +61,7 @@ for bar in range(nb//4+1):
     env=np.minimum(x/0.5,1)*np.minimum((2.0-x)/0.5,1)
     add(music,pad*env,s,0.06 if section(s)!='intro' else 0.04)
 # drone intro
-x=tvec(hook_alarm); add(music,np.sin(2*np.pi*55*x)*np.minimum(x/2,1)*0.12,0)
+x=tvec(hook_alarm-starts[1]); add(music,np.sin(2*np.pi*55*x)*np.minimum(x/2,1)*0.12,starts[1])
 fx=np.zeros(N)
 def whoosh(at,d=0.5,g=0.35):
     x=tvec(d); n=rng.standard_normal(len(x)); cut=np.linspace(2,30,len(x)).astype(int)
@@ -72,23 +73,40 @@ def riser(at,d):
     x=tvec(d); n=rng.standard_normal(len(x)); env=(x/d)**2.5
     sw=np.sin(2*np.pi*np.cumsum(200+1400*(x/d)**2)/SR)
     add(fx,(lp(n,5)*0.6+0.3*sw)*env,at-d,0.3)
+
+def thock(at,g=0.5,f=520):
+    x=tvec(.12); s_=np.sin(2*np.pi*(f*0.5+f*np.exp(-x*60))*x)*np.exp(-x*38); s_[:60]+=rng.standard_normal(60)*0.5*np.exp(-np.arange(60)/12); add(fx,s_,at,g)
+def click(at,g=0.25):
+    for dt in (0,0.045):
+        x=tvec(.012); add(fx,rng.standard_normal(len(x))*np.exp(-x*500),at+dt,g)
+def suck(at,d=0.22,g=0.22):
+    x=tvec(d); n=rng.standard_normal(len(x)); n=n-lp(n,4); add(fx,n*(x/d)**3,at-d,g)
+def blip(at,f,g=0.2):
+    x=tvec(.16); add(fx,(np.sin(2*np.pi*f*x)+0.4*np.sin(2*np.pi*2*f*x))*np.exp(-x*26)*np.minimum(1,x*900),at,g)
+def zap(at,d=0.5,g=0.3):
+    x=tvec(d); car=np.sign(np.sin(2*np.pi*(90+900*x)*x+6*np.sin(2*np.pi*37*x))); gate=(np.sin(2*np.pi*31*x)>-0.2); add(fx,lp(car*gate,3)*np.exp(-x*5),at,g)
+def ding(at,g=0.3):
+    x=tvec(1.2); add(fx,(np.sin(2*np.pi*2093*x)+0.6*np.sin(2*np.pi*3136*x)+0.3*np.sin(2*np.pi*4186*x))*np.exp(-x*5),at,g)
 for i,s in enumerate(starts):
-    if i>0: whoosh(s,0.4,0.3); x=tvec(.5); add(fx,np.sin(2*np.pi*(40+90*np.exp(-x*25))*x)*np.exp(-x*7),s,0.6); whoosh(s+0.6,0.35,0.22)
-    if i in (2,6,9,10): impact(s,0.7)
-riser(hook_alarm,3.0); riser(ralarm,4.0); riser(starts[2],1.5)
+    if i>1: suck(s); thock(s,0.6); x=tvec(.5); add(fx,np.sin(2*np.pi*(40+90*np.exp(-x*25))*x)*np.exp(-x*7),s,0.55); click(s+0.36,0.2)
+    if i in (1,3,7,11): impact(s,0.7)
+riser(hook_alarm,3.0); riser(ralarm,4.0); riser(starts[3],1.5)
+for k in range(9):
+    thock(k*0.5,0.7,420+60*(k%3)); suck(k*0.5,0.14,0.15)
+scale=[523.25,587.33,659.25,783.99,880.0]
+for k,at in enumerate(tl['catch']): blip(at,scale[k%5]*(1+k//5*0.5) if k<15 else scale[k%5]*2.5,0.16)
+zap(tl['zap']); ding(tl['ding'])
+for k,at in enumerate(tl['next']): thock(at,0.5,600); blip(at,[659.25,783.99,880,1046.5][k],0.14)
 for kind,at in tl['sfx']:
     if kind=='alarm':
         for k in range(6):
             x=tvec(.14); f=1300 if k%2 else 980; add(fx,np.sign(np.sin(2*np.pi*f*x))*0.5*np.minimum(1,(0.14-x)*80)*np.minimum(1,x*400),at+k*0.17,0.10)
     elif kind=='impact': impact(at,1.0)
-    elif kind=='tick': add(fx,TICK,at,0.5); whoosh(at+0.1,0.35,0.2)
+    elif kind=='tick': thock(at,0.5); click(at+0.05,0.2)
     elif kind=='ping':
         x=tvec(1.4); add(fx,(np.sin(2*np.pi*1320*x)+.5*np.sin(2*np.pi*1980*x))*np.exp(-x*3.5),at,0.22)
 # number-ticks during counters (bench, cost)
-for at in tl.get('cam',[]): whoosh(at+0.1,0.3,0.13)
-for i in (6,9):
-    s=starts[i]
-    for k in range(10): add(fx,TICK,s+0.6+k*0.12,0.12)
+for at in tl.get('cam',[]): click(at,0.16)
 voice=np.zeros(N)
 for k,at in tl['vo_at']:
     raw=subprocess.run(['ffmpeg','-v','error','-i',f'{VO}/{PFX}{k}.wav','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout

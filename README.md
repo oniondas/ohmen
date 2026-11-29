@@ -8,7 +8,7 @@
 
 | Watch this | Link |
 |---|---|
-| Demo video (2:16, animated explainer) | [docs/Ohmen_demo.mp4](docs/Ohmen_demo.mp4) |
+| Demo video (2:13, animated explainer) | [docs/Ohmen_demo.mp4](docs/Ohmen_demo.mp4) |
 | Recorded console replay: the live race on the stream (2:52, no audio) | [docs/ohmen_console_race.mp4](docs/ohmen_console_race.mp4) |
 | Real-data check on NASA cells | [docs/REAL_DATA.md](docs/REAL_DATA.md) |
 | Architecture | [docs/architecture.png](docs/architecture.png) |
